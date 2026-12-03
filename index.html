@@ -133,6 +133,46 @@
   .sw[aria-pressed="true"] { border: 3px solid #fff; box-shadow: 0 0 0 2px var(--ink); }
   .ctrl-group { display: flex; flex-direction: column; gap: 10px; }
 
+  /* Featured */
+  .feat-band { background: var(--wash); padding: 56px 0 64px; margin-bottom: 72px; }
+  .feat-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 32px; }
+  .feat-head h2 { font-weight: 400; font-size: clamp(30px, 4vw, 40px); line-height: 1.1; margin-bottom: 14px; }
+  .feat-all { font-size: 16px; color: var(--ink-2); border-bottom: 1px solid currentColor; }
+  .feat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 28px; }
+  .feat-grid > .card:first-child { grid-column: span 2; grid-row: span 2; }
+  .feat-grid > .card:first-child .card-img, .feat-grid > .card:first-child .card-swatch { aspect-ratio: auto; flex: 1; min-height: 300px; }
+  .feat-grid > .card:first-child .card-title { font-size: 28px; line-height: 1.2; }
+  .card.is-featured { border-top: 4px solid var(--accent); padding-top: 12px; }
+  @media (min-width: 760px) {
+    .cards > .card.is-wide { grid-column: span 2; }
+    .cards > .card.is-wide .card-title { font-size: 24px; line-height: 1.25; }
+  }
+  @media (max-width: 900px) { .feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .feat-grid > .card:first-child { grid-row: span 1; } }
+  @media (max-width: 520px) { .feat-grid { grid-template-columns: 1fr; } .feat-grid > .card:first-child { grid-column: span 1; } }
+
+  /* People grid (Designers pages) and timeline portraits */
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 20px; padding: 40px 0 8px; }
+  .person { display: flex; flex-direction: column; gap: 10px; }
+  .person-img { aspect-ratio: 4 / 5; overflow: hidden; background: var(--img-bg); }
+  .person-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .person:hover .person-img img { transform: scale(1.04); }
+  .person-name { font-family: var(--serif); font-size: 18px; font-weight: 500; line-height: 1.25; }
+  .person:hover .person-name { color: var(--link); }
+  .person-count { font-size: 14px; color: var(--muted); }
+  .person.is-featured .person-img { box-shadow: 0 -4px 0 var(--accent); }
+  .faces { display: flex; flex-wrap: wrap; gap: 20px 28px; margin: -4px 0 36px; }
+  .face { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+  .face-img { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: var(--img-bg); flex: 0 0 auto; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--accent); }
+  .face-img img { width: 100%; height: 100%; object-fit: cover; }
+  .face-name { font-family: var(--serif); font-size: 18px; font-weight: 500; }
+  .face:hover .face-name { color: var(--link); }
+
+  /* Textile palettes */
+  .tex-row { display: flex; flex-direction: column; gap: 10px; }
+  .tex-pill { gap: 10px; }
+  .tex-chips { display: inline-flex; height: 16px; }
+  .tex-chips i { width: 10px; height: 16px; }
+
   .site-foot { border-top: 1px solid var(--line); padding: 28px 40px; font-size: 15px; color: var(--muted); text-align: center; }
 
   @media (max-width: 640px) {
@@ -141,7 +181,7 @@
     .hero { height: 360px; }
     .wheel { transform: scale(.9); transform-origin: left top; }
   }
-  @media (prefers-reduced-motion: reduce) { .tile-img img { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .tile-img img, .person-img img { transition: none; } }
 </style>
 </head>
 <body>
@@ -160,7 +200,12 @@
      built-in copy of the sheet at the bottom of this file. */
   const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS_n5N9QiPj9Ko-6GYR8J8iOStBWN3s_UKAJNST1Sa-I97KAx5WMYJsbgvu-imcXTa4z64slXvsEzT6/pub?gid=605577153&single=true&output=csv';
 
-  /* EDIT: words on the site. Anything left as '' shows as a grey [slot] so you can see where it goes. */
+  /* The "Site text" tab of the same Google Sheet. Words typed there replace the ones below.
+     It works once that tab is published to the web (File → Share → Publish to web → Site text → CSV). */
+  const SITE_TEXT_CSV_URL = SHEET_CSV_URL.replace(/gid=\d+/, 'gid=1251429086');
+
+  /* Words on the site. Easiest to edit in the sheet's "Site text" tab; anything typed here is used
+     only when that tab's cell is empty. Anything empty in both shows as a grey [slot]. */
   const TEXT = {
     siteTitle: '',
     homeIntro: '',
@@ -171,10 +216,19 @@
     harmonyIntro: '',
     albersTitle: '',
     albersIntro: '',
+    featuredTitle: '',     // heading on the home page's featured band and the all-featured page
+    featuredIntro: '',
   };
 
+  /* EDIT: how many featured resources the home page band shows (rows marked Featured = yes in the sheet).
+     The selection changes each day so every featured resource gets its turn. */
+  const FEATURED_ON_HOME = 9;
+
+  /* EDIT: topics that open with a grid of people (one picture per Subtopic) above their sections. */
+  const PEOPLE_TOPICS = ['Designers: past', 'Designers: today'];
+
   /* EDIT: the picture at the top of the home page (any image link). */
-  const HERO_IMAGE = 'https://assets-cdn.vam.ac.uk/2025/09/03/15/01/50/747773c1-1f11-4294-b753-88ef84373731/640.jpg';
+  let HERO_IMAGE = 'https://assets-cdn.vam.ac.uk/2025/09/03/15/01/50/747773c1-1f11-4294-b753-88ef84373731/640.jpg';
 
   /* EDIT: topics, in the order the tiles appear. name must match the sheet's Topic column exactly.
      image: optional tile picture; if '', the first resource in that topic with an Image is used.
@@ -212,6 +266,18 @@
     'Image collections': ['#d8cfc2', '#1f1f1f'],
   };
   const SWATCH_DEFAULT = ['#e9e3da', '#1f1f1f'];
+
+  /* EDIT: palettes in the color harmony picker, taken from textile traditions (colors are approximate).
+     colors: 5 hex codes. topic + subtopic: the section of the site the palette links to (must match the sheet). */
+  const TEXTILE_PALETTES = [
+    { name: 'Kente', colors: ['#F2C12E', '#1E7B3A', '#C8102E', '#1F4FA3', '#111111'], topic: 'Textiles & dye traditions', subtopic: 'West Africa' },
+    { name: 'Adire', colors: ['#0F1E3D', '#1E3A6E', '#3D63A6', '#8FA9D6', '#EEF1F6'], topic: 'Textiles & dye traditions', subtopic: 'West Africa' },
+    { name: 'Kuba cloth', colors: ['#3B2416', '#A8743F', '#D9B98A', '#6E4426', '#1C1410'], topic: 'Textiles & dye traditions', subtopic: 'Central Africa' },
+    { name: 'Huipil', colors: ['#B3122E', '#F6C443', '#2A9D8F', '#E85D04', '#3A0CA3'], topic: 'Textiles & dye traditions', subtopic: 'Maya Guatemala' },
+    { name: 'Khadi', colors: ['#F3EBDD', '#E07A1F', '#2E6F40', '#A68A64', '#D9C9A8'], topic: 'Textiles & dye traditions', subtopic: 'South Asia' },
+    { name: "Gee's Bend", colors: ['#B5452C', '#4E6E8E', '#E3A33A', '#F1E6D0', '#2B2B2B'], topic: 'Artists, portraits & pattern', subtopic: "Gee's Bend quilts" },
+    { name: 'Dutch wax', colors: ['#E63946', '#264653', '#E9C46A', '#2A9D8F', '#F4A261'], topic: 'Artists, portraits & pattern', subtopic: 'Yinka Shonibare' },
+  ];
 
   /* ================================================================ */
 
@@ -266,7 +332,7 @@
 
   function setResources(rows) {
     RESOURCES = rows.map(normalize).filter(Boolean);
-    route();
+    route(true); // redraw the current page with the newest rows, without jumping the scroll position
   }
   function loadResources() {
     let cached = null;
@@ -289,17 +355,97 @@
       .catch(err => console.warn('Resource sheet could not load; using the saved copy.', err));
   }
 
+  /* ---------------- Site text from the sheet ---------------- */
+  // The sheet's "Where it shows" labels, matched without regard to case, spaces or punctuation.
+  const TEXT_LABELS = {
+    'site title': 'siteTitle', 'home intro': 'homeIntro', 'featured heading': 'featuredTitle', 'featured intro': 'featuredIntro',
+    'timeline heading': 'timelineTitle', 'timeline intro': 'timelineIntro', 'tools heading': 'toolsTitle',
+    'harmony picker heading': 'harmonyTitle', 'harmony picker intro': 'harmonyIntro',
+    'interaction of color heading': 'albersTitle', 'interaction of color intro': 'albersIntro',
+  };
+  const labelKey = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const ORIGINAL = { text: { ...TEXT }, hero: HERO_IMAGE, topics: TOPICS.map(t => t.intro), eras: ERAS.map(e => e.note) };
+  const TEXT_CACHE_KEY = 'fashion-site-text-v1';
+
+  function applySiteText(rows) {
+    // Start from the file's own values, then lay the sheet's non-empty cells over them.
+    Object.assign(TEXT, ORIGINAL.text); HERO_IMAGE = ORIGINAL.hero;
+    TOPICS.forEach((t, i) => { t.intro = ORIGINAL.topics[i]; });
+    ERAS.forEach((e, i) => { e.note = ORIGINAL.eras[i]; });
+    const extraTopics = {};
+    rows.forEach(([label = '', value = '']) => {
+      const k = labelKey(label), v = value.trim();
+      if (!k || !v) return;
+      if (TEXT_LABELS[k]) TEXT[TEXT_LABELS[k]] = v;
+      else if (k.startsWith('hero image')) { if (safeUrl(v)) HERO_IMAGE = v; }
+      else if (k.startsWith('topic intro ')) {
+        const name = k.slice(12), t = TOPICS.find(x => labelKey(x.name) === name);
+        if (t) t.intro = v; else extraTopics[name] = v;
+      } else if (k.startsWith('era note ')) {
+        const e = ERAS.find(x => labelKey(x.name) === k.slice(9));
+        if (e) e.note = v;
+      }
+    });
+    applySiteText.extraTopics = extraTopics; // intros for topics added in the sheet but not listed in TOPICS
+  }
+  function loadSiteText() {
+    if (!SITE_TEXT_CSV_URL || SITE_TEXT_CSV_URL === SHEET_CSV_URL) return;
+    try {
+      const c = JSON.parse(localStorage.getItem(TEXT_CACHE_KEY));
+      if (c && c.url === SITE_TEXT_CSV_URL && Array.isArray(c.rows)) applySiteText(c.rows);
+    } catch { /* storage unavailable */ }
+    fetch(SITE_TEXT_CSV_URL, { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(text => {
+        if (/^\s*</.test(text)) throw new Error('tab not published');
+        const rows = parseCSV(text).slice(1);
+        applySiteText(rows);
+        try { localStorage.setItem(TEXT_CACHE_KEY, JSON.stringify({ url: SITE_TEXT_CSV_URL, rows })); } catch { /* ignore */ }
+        if (lastView) route(true);
+      })
+      .catch(err => console.info('Site text tab not available; using the words in the file.', err.message));
+  }
+
   /* ---------------- Collections ---------------- */
   function allTopics() {
     const listed = TOPICS.map(t => ({ ...t }));
     const extra = [...new Set(RESOURCES.map(r => r.topic))].filter(n => !listed.some(t => t.name === n)).sort()
-      .map(name => ({ name, image: '', intro: '' }));
+      .map(name => ({ name, image: '', intro: (applySiteText.extraTopics || {})[labelKey(name)] || '' }));
     return [...listed, ...extra].map(t => {
       const items = RESOURCES.filter(r => r.topic === t.name);
-      return { ...t, slug: slug(t.name), items, image: safeUrl(t.image) || (items.find(r => r.image) || {}).image || '' };
+      const pic = items.find(r => r.featured && r.image) || items.find(r => r.image) || {};
+      return { ...t, slug: slug(t.name), items, image: safeUrl(t.image) || pic.image || '' };
     }).filter(t => t.items.length);
   }
   const byRank = (a, b) => (b.featured - a.featured) || (!!b.image - !!a.image) || a.title.localeCompare(b.title);
+
+  // Group a topic's resources by Subtopic. Sections holding featured resources come first; otherwise sheet order.
+  function groupsFor(t) {
+    const groups = [];
+    t.items.forEach(r => {
+      const key = r.subtopic || 'More';
+      let g = groups.find(x => x.name === key);
+      if (!g) groups.push(g = { name: key, id: 'sec-' + slug(key), items: [], order: groups.length });
+      g.items.push(r);
+    });
+    groups.forEach(g => {
+      g.items.sort(byRank);
+      g.featured = g.items.some(r => r.featured);
+      g.image = (g.items.find(r => r.featured && r.image) || g.items.find(r => r.image) || {}).image || '';
+    });
+    return groups.sort((a, b) => (b.featured - a.featured) || (a.order - b.order));
+  }
+
+  // Same shuffle all day, a new one tomorrow.
+  function dailyShuffle(list) {
+    const d = new Date();
+    let seed = d.getFullYear() * 1000 + d.getMonth() * 40 + d.getDate();
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  const topicOrder = () => allTopics().map(t => t.name);
 
   /* ---------------- Pieces ---------------- */
   // Image with a colored fallback block if the picture is missing or won't load.
@@ -311,7 +457,8 @@
   }
   function card(r, opts = {}) {
     const meta = [opts.showTopic ? r.topic : r.format, opts.showTopic ? '' : r.era].filter(Boolean);
-    return `<a class="card" href="${esc(r.url)}" target="_blank" rel="noopener">
+    const cls = ['card', r.featured && opts.mark !== false ? 'is-featured' : '', opts.wide ? 'is-wide' : ''].filter(Boolean).join(' ');
+    return `<a class="${cls}" href="${esc(r.url)}" target="_blank" rel="noopener">
       ${cardVisual(r)}
       <div class="card-meta">${meta.map(esc).join('<span aria-hidden="true">·</span>')}</div>
       <span class="card-title">${esc(r.title)}<span class="sr-only" style="position:absolute;left:-9999px"> (opens in a new tab)</span></span>
@@ -321,7 +468,7 @@
   }
   function crumbs(parts) {
     return `<nav class="crumbs" aria-label="Breadcrumb"><a href="#/">${slot(TEXT.siteTitle, 'Site title')}</a>${
-      parts.map(p => `<span aria-hidden="true">/</span>${p.href ? `<a href="${p.href}">${esc(p.label)}</a>` : `<span>${esc(p.label)}</span>`}`).join('')}</nav>`;
+      parts.map(p => `<span aria-hidden="true">/</span>${p.href ? `<a href="${p.href}">${esc(p.label)}</a>` : `<span>${p.html ?? esc(p.label)}</span>`}`).join('')}</nav>`;
   }
   function wireImages() {
     $main.querySelectorAll('img[data-fallback]').forEach(img => {
@@ -337,6 +484,40 @@
   }
 
   /* ---------------- Views ---------------- */
+  function featuredBand() {
+    const all = RESOURCES.filter(r => r.featured);
+    if (!all.length) return '';
+    // Pictures first so the band stays visual; the lead card always has one when possible.
+    const pick = [...dailyShuffle(all.filter(r => r.image)), ...dailyShuffle(all.filter(r => !r.image))].slice(0, FEATURED_ON_HOME);
+    return `<section class="feat-band" aria-labelledby="feat-h">
+      <div class="wrap">
+        <div class="feat-head">
+          <div><h2 id="feat-h">${slot(TEXT.featuredTitle, 'Featured heading')}</h2><div class="rule"></div></div>
+          ${all.length > pick.length ? `<a class="feat-all" href="#featured">${all.length} links →</a>` : ''}
+        </div>
+        ${TEXT.featuredIntro ? `<p class="lede" style="margin:-8px 0 32px">${esc(TEXT.featuredIntro)}</p>` : ''}
+        <div class="feat-grid">${pick.map(r => card(r, { showTopic: true, mark: false })).join('')}</div>
+      </div>
+    </section>`;
+  }
+
+  function renderFeatured() {
+    const order = topicOrder();
+    const items = RESOURCES.filter(r => r.featured)
+      .sort((a, b) => (order.indexOf(a.topic) - order.indexOf(b.topic)) || byRank(a, b));
+    $main.innerHTML = `
+      <div class="wrap">
+        <div class="page-head">
+          ${crumbs([{ html: slot(TEXT.featuredTitle, 'Featured heading') }])}
+          <h1 class="page-title">${slot(TEXT.featuredTitle, 'Featured heading')}</h1>
+          <div class="rule"></div>
+          ${TEXT.featuredIntro ? `<p class="lede">${esc(TEXT.featuredIntro)}</p>` : ''}
+        </div>
+        <div class="cards" style="margin:48px 0 80px">${items.map(r => card(r, { showTopic: true, mark: false })).join('') || '<p class="empty">No resources are marked Featured yet.</p>'}</div>
+      </div>`;
+    wireImages();
+  }
+
   function renderHome() {
     const topics = allTopics();
     $main.innerHTML = `
@@ -344,8 +525,9 @@
         ${HERO_IMAGE ? `<img src="${esc(HERO_IMAGE)}" alt="" referrerpolicy="no-referrer">` : ''}
         <div class="hero-inner"><h1>${slot(TEXT.siteTitle, 'Site title')}</h1><div class="rule"></div></div>
       </section>
+      <div class="wrap"><p class="home-intro">${slot(TEXT.homeIntro, 'Intro text')}</p></div>
+      ${featuredBand()}
       <div class="wrap">
-        <p class="home-intro">${slot(TEXT.homeIntro, 'Intro text')}</p>
         <div class="tiles">
           ${topics.map(t => `<a class="tile" href="#topic/${t.slug}">
             <div class="tile-img">${t.image ? `<img src="${esc(t.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
@@ -367,21 +549,17 @@
       </div>`;
     // Tiles with a broken picture just show the plain background.
     $main.querySelectorAll('.tile-img img').forEach(img => img.addEventListener('error', () => img.remove(), { once: true }));
+    wireImages();
   }
 
   function renderTopic(s) {
     const t = allTopics().find(x => x.slug === s);
     if (!t) { location.hash = '#/'; return; }
-    const groups = [];
-    // Subtopics appear in the order they first show up in the sheet; cards inside each are ranked.
-    t.items.forEach(r => {
-      const key = r.subtopic || 'More';
-      let g = groups.find(x => x.name === key);
-      if (!g) groups.push(g = { name: key, id: 'sec-' + slug(key), items: [] });
-      g.items.push(r);
-    });
-    groups.forEach(g => g.items.sort(byRank));
+    const groups = groupsFor(t);
     const many = groups.length > 1;
+    const people = many && PEOPLE_TOPICS.includes(t.name);
+    // In each section, the first featured card spans two columns.
+    const cardsFor = g => g.items.map((r, i) => card(r, { wide: i === 0 && r.featured && g.items.length > 1 })).join('');
     $main.innerHTML = `
       <section class="topic-head">
         <div class="topic-head-text">
@@ -394,13 +572,17 @@
       </section>
       ${many ? `<div class="subnav"><nav class="wrap" aria-label="Sections on this page">${groups.map(g => `<a class="pill" href="#topic/${t.slug}/${g.id}">${esc(g.name)}</a>`).join('')}</nav></div>` : ''}
       <div class="wrap">
+        ${people ? `<nav class="people" aria-label="People on this page">${groups.map(g => `<a class="person${g.featured ? ' is-featured' : ''}" href="#topic/${t.slug}/${g.id}">
+            <div class="person-img">${g.image ? `<img src="${esc(g.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
+            <span class="person-name">${esc(g.name)}</span><span class="person-count">${g.items.length} ${g.items.length === 1 ? 'link' : 'links'}</span>
+          </a>`).join('')}</nav>` : ''}
         ${groups.map(g => `<section class="sec" id="${g.id}">
           ${many ? `<h2>${esc(g.name)}</h2>` : ''}
-          <div class="cards">${g.items.map(r => card(r)).join('')}</div>
+          <div class="cards">${cardsFor(g)}</div>
         </section>`).join('')}
         ${t.name === 'Color' ? toolsBand() : '<div style="height:80px"></div>'}
       </div>`;
-    $main.querySelector('.topic-head-img img')?.addEventListener('error', e => e.target.remove(), { once: true });
+    $main.querySelectorAll('.topic-head-img img, .person-img img').forEach(img => img.addEventListener('error', () => img.remove(), { once: true }));
     wireImages();
   }
 
@@ -414,6 +596,16 @@
     if (!eras.length) { $main.innerHTML = `<div class="wrap"><p class="empty">No resources have an Era yet.</p></div>`; return; }
     if (!eras.some(e => e.name === currentEra)) currentEra = eras[0].name;
     const cur = eras.find(e => e.name === currentEra);
+    // Featured designers in this era, one portrait per Subtopic, linking to their section.
+    const topicsBySlug = allTopics();
+    const faces = [];
+    cur.items.filter(r => r.featured && PEOPLE_TOPICS.includes(r.topic) && r.subtopic).forEach(r => {
+      if (faces.some(f => f.name === r.subtopic)) return;
+      const t = topicsBySlug.find(x => x.name === r.topic);
+      const g = t && groupsFor(t).find(x => x.name === r.subtopic);
+      const img = (cur.items.find(x => x.subtopic === r.subtopic && x.image) || {}).image || (g && g.image) || '';
+      faces.push({ name: r.subtopic, href: `#topic/${slug(r.topic)}/sec-${slug(r.subtopic)}`, img });
+    });
     $main.innerHTML = `
       <div class="wrap">
         <div class="page-head">
@@ -434,6 +626,9 @@
           <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px">
             <h2>${esc(cur.name)}</h2>${cur.note ? `<span class="card-source">${esc(cur.note)}</span>` : ''}
           </div>
+          ${faces.length ? `<nav class="faces" aria-label="Designers in ${esc(cur.name)}">${faces.map(f => `<a class="face" href="${f.href}">
+            <span class="face-img">${f.img ? `<img src="${esc(f.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
+            <span class="face-name">${esc(f.name)}</span></a>`).join('')}</nav>` : ''}
           <div class="cards">${cur.items.map(r => card(r, { showTopic: true })).join('')}</div>
         </section>
       </div>`;
@@ -441,6 +636,7 @@
       currentEra = b.dataset.era; renderTimeline();
       $main.querySelector(`.tl-stop[data-era="${CSS.escape(currentEra)}"]`)?.focus();
     }));
+    $main.querySelectorAll('.face-img img').forEach(img => img.addEventListener('error', () => img.remove(), { once: true }));
     wireImages();
   }
 
@@ -460,8 +656,10 @@
     { id: 'mono', name: 'Monochrome', offs: [[0, -30], [0, -15], [0, 0], [0, 15], [0, 30]] },
   ];
   const HUE_NAMES = ['Red', 'Orange', 'Amber', 'Yellow', 'Lime', 'Green', 'Teal', 'Cyan', 'Blue', 'Indigo', 'Violet', 'Magenta'];
-  const harmony = { hue: 240, mode: 'comp', light: 45 };
+  const harmony = { hue: 240, mode: 'comp', light: 45, textile: -1 };
   const textOn = l => (l > 58 ? '#1f1f1f' : '#ffffff');
+  // Readable text color on any hex background.
+  const textOnHex = hex => { const n = parseInt(hex.slice(1), 16); const y = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)); return y > 150 ? '#1f1f1f' : '#ffffff'; };
 
   function renderHarmony() {
     $main.innerHTML = `
@@ -487,6 +685,10 @@
             <div class="pills" role="group" aria-label="Harmony type">
               ${MODES.map(m => `<button class="pill" type="button" data-mode="${m.id}">${m.name}</button>`).join('')}
             </div>
+            ${TEXTILE_PALETTES.length ? `<div class="tex-row"><span class="kicker">Textile palettes</span>
+              <div class="pills" role="group" aria-label="Textile palettes">${TEXTILE_PALETTES.map((p, i) => `<button class="pill tex-pill" type="button" data-textile="${i}">
+                <span class="tex-chips" aria-hidden="true">${p.colors.map(c => `<i style="background:${esc(c)}"></i>`).join('')}</span>${esc(p.name)}</button>`).join('')}</div>
+            </div>` : ''}
             <div class="palette" id="h-palette"></div>
             <div class="copy-row"><button class="btn btn-line" type="button" id="h-copy">Copy color codes</button><span id="h-copied" aria-live="polite"></span></div>
             <div class="preview">
@@ -496,26 +698,35 @@
                 <path id="d3" d="M10 220 L140 220 L136 208 L14 208 Z"></path>
                 <path id="d1" d="M52 8 Q75 22 98 8 L94 4 Q75 16 56 4 Z"></path>
               </svg>
-              <span class="preview-name" id="h-mode-name"></span>
+              <div style="display:flex;flex-direction:column;gap:8px"><span class="preview-name" id="h-mode-name"></span><a id="h-see" class="feat-all" hidden></a></div>
             </div>
           </div>
         </div>
       </div>`;
     const paint = () => {
+      const tex = TEXTILE_PALETTES[harmony.textile];
       const m = MODES.find(x => x.id === harmony.mode);
-      const pal = m.offs.map(([dh, dl]) => { const l = Math.max(12, Math.min(90, harmony.light + dl)); return { hex: hsl((harmony.hue + dh + 360) % 360, 68, l), l }; });
+      const pal = tex
+        ? tex.colors.map(hex => ({ hex: hex.toUpperCase(), fg: textOnHex(hex) }))
+        : m.offs.map(([dh, dl]) => { const l = Math.max(12, Math.min(90, harmony.light + dl)); return { hex: hsl((harmony.hue + dh + 360) % 360, 68, l), fg: textOn(l) }; });
       const c = document.getElementById('h-center');
-      c.style.background = hsl(harmony.hue, 68, harmony.light); c.style.color = textOn(harmony.light); c.textContent = hsl(harmony.hue, 68, harmony.light);
-      document.getElementById('h-palette').innerHTML = pal.map(p => `<div style="background:${p.hex};color:${textOn(p.l)}">${p.hex}</div>`).join('');
+      const base = tex ? pal[0].hex : hsl(harmony.hue, 68, harmony.light);
+      c.style.background = base; c.style.color = tex ? pal[0].fg : textOn(harmony.light); c.textContent = base;
+      document.getElementById('h-palette').innerHTML = pal.map(p => `<div style="background:${p.hex};color:${p.fg}">${p.hex}</div>`).join('');
       ['d0', 'd1', 'd2', 'd3'].forEach((id, i) => document.getElementById(id).setAttribute('fill', pal[i].hex));
-      document.getElementById('h-mode-name').textContent = m.name;
-      $main.querySelectorAll('.hue').forEach(b => b.setAttribute('aria-pressed', +b.dataset.hue === harmony.hue));
-      $main.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === harmony.mode));
+      document.getElementById('h-mode-name').textContent = tex ? tex.name : m.name;
+      const see = document.getElementById('h-see');
+      see.hidden = !tex;
+      if (tex) { see.href = `#topic/${slug(tex.topic)}/sec-${slug(tex.subtopic)}`; see.textContent = tex.subtopic + ' →'; }
+      $main.querySelectorAll('.hue').forEach(b => b.setAttribute('aria-pressed', !tex && +b.dataset.hue === harmony.hue));
+      $main.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', !tex && b.dataset.mode === harmony.mode));
+      $main.querySelectorAll('[data-textile]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.textile === harmony.textile));
       paint.codes = pal.map(p => p.hex).join(', ');
     };
-    $main.querySelectorAll('.hue').forEach(b => b.addEventListener('click', () => { harmony.hue = +b.dataset.hue; paint(); }));
-    $main.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { harmony.mode = b.dataset.mode; paint(); }));
-    document.getElementById('h-light').addEventListener('input', e => { harmony.light = +e.target.value; paint(); });
+    $main.querySelectorAll('.hue').forEach(b => b.addEventListener('click', () => { harmony.hue = +b.dataset.hue; harmony.textile = -1; paint(); }));
+    $main.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { harmony.mode = b.dataset.mode; harmony.textile = -1; paint(); }));
+    $main.querySelectorAll('[data-textile]').forEach(b => b.addEventListener('click', () => { harmony.textile = +b.dataset.textile; paint(); }));
+    document.getElementById('h-light').addEventListener('input', e => { harmony.light = +e.target.value; harmony.textile = -1; paint(); });
     document.getElementById('h-copy').addEventListener('click', () => {
       const out = document.getElementById('h-copied');
       navigator.clipboard?.writeText(paint.codes).then(() => { out.textContent = 'Copied: ' + paint.codes; }, () => { out.textContent = paint.codes; });
@@ -524,12 +735,19 @@
   }
 
   /* ---------------- Tool: Interaction of Color ---------------- */
-  const GROUNDS = ['#1B1B3A', '#3B2F6B', '#2E6B4F', '#7A1F2B', '#C7462B', '#E8B53A', '#F3E9D2', '#FFFFFF'];
-  const CENTERS = ['#8C7A6B', '#9A8FB0', '#A3A08A', '#B07A6E', '#7F8C8D', '#C9A27E', '#6E7F9A', '#9C9C9C'];
+  const GROUNDS = ['#1B1B3A', '#3B2F6B', '#2E6B4F', '#7A1F2B', '#C7462B', '#E8B53A', '#F3E9D2', '#FFFFFF',
+    '#1E7B3A', '#C8102E', '#0F1E3D', '#EEF1F6', '#3B2416', '#D9B98A', '#B3122E', '#2A9D8F'];
+  const CENTERS = ['#8C7A6B', '#9A8FB0', '#A3A08A', '#B07A6E', '#7F8C8D', '#C9A27E', '#6E7F9A', '#9C9C9C',
+    '#D9A521', '#5B78AE', '#A8743F', '#E07A5F'];
   const PRESETS = [
     { name: 'One color, two looks', left: '#1B1B3A', right: '#E8B53A', center: '#8C7A6B' },
     { name: 'Warm vs. cool', left: '#C7462B', right: '#2E6B4F', center: '#9C9C9C' },
     { name: 'Light vs. dark', left: '#FFFFFF', right: '#1B1B3A', center: '#7F8C8D' },
+    // Grounds and centers taken from the textile palettes above.
+    { name: 'Kente', left: '#1E7B3A', right: '#C8102E', center: '#D9A521' },
+    { name: 'Adire', left: '#0F1E3D', right: '#EEF1F6', center: '#5B78AE' },
+    { name: 'Kuba cloth', left: '#3B2416', right: '#D9B98A', center: '#A8743F' },
+    { name: 'Huipil', left: '#B3122E', right: '#2A9D8F', center: '#E07A5F' },
   ];
   const albers = { left: '#1B1B3A', right: '#E8B53A', center: '#8C7A6B', reveal: false };
 
@@ -585,25 +803,31 @@
 
   /* ---------------- Routing ---------------- */
   let lastView = '';
-  function route() {
+  // refresh = true when new sheet rows arrive: redraw in place (tools keep their own state and aren't redrawn).
+  function route(refresh) {
+    refresh = refresh === true;
     const h = location.hash.replace(/^#\/?/, '');
     const [view, a, b] = h.split('/');
     let key;
-    if (view === 'topic' && a) { key = 'topic/' + a; if (key !== lastView) renderTopic(a); }
-    else if (view === 'timeline') { key = 'timeline'; if (key !== lastView) renderTimeline(); }
-    else if (view === 'tool' && a === 'harmony') { key = 'harmony'; if (key !== lastView) renderHarmony(); }
-    else if (view === 'tool' && a === 'albers') { key = 'albers'; if (key !== lastView) renderAlbers(); }
-    else { key = 'home'; if (key !== lastView) renderHome(); }
+    const draw = (k, fn) => { key = k; if (k !== lastView || (refresh && !k.startsWith('tool'))) fn(); };
+    if (view === 'topic' && a) draw('topic/' + a, () => renderTopic(a));
+    else if (view === 'timeline') draw('timeline', renderTimeline);
+    else if (view === 'featured') draw('featured', renderFeatured);
+    else if (view === 'tool' && a === 'harmony') draw('tool/harmony', renderHarmony);
+    else if (view === 'tool' && a === 'albers') draw('tool/albers', renderAlbers);
+    else draw('home', renderHome);
+    if (refresh && key === lastView) return;
     if (view === 'topic' && b) document.getElementById(b)?.scrollIntoView();
     else if (key !== lastView) { window.scrollTo(0, 0); if (lastView) $main.focus({ preventScroll: true }); }
     lastView = key;
   }
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', () => route());
 
   /* ---------------- Built-in copy of the resource sheet ----------------
      Used until SHEET_CSV_URL is set, and as a backup if the sheet can't load. */
-  const BUNDLED = [{"title": "Fashion History Timeline", "url": "https://fashionhistory.fitnyc.edu/", "source": "Fashion Institute of Technology (FIT)", "topic": "Fashion history", "subtopic": "Eras & styles", "format": "Timeline", "level": "Intro", "era": "All eras"}, {"title": "We Wear Culture", "url": "https://artsandculture.google.com/project/fashion", "source": "Google Arts & Culture", "topic": "Fashion history", "subtopic": "Eras & styles", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://lh3.googleusercontent.com/ci/AL18g_RDP-L7qy5iTm3jYbjlAyB9rxm6W6tcO2RffyabUeB9REXF-UiycRylSDgrQVthCI4QDxyshA"}, {"title": "Fashion: Explore the Collections", "url": "https://www.vam.ac.uk/collections/fashion", "source": "Victoria and Albert Museum (V&A)", "topic": "Fashion history", "subtopic": "Museum collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://assets-cdn.vam.ac.uk/2025/09/03/15/01/50/747773c1-1f11-4294-b753-88ef84373731/640.jpg"}, {"title": "The Costume Institute", "url": "https://www.metmuseum.org/departments/the-costume-institute", "source": "The Metropolitan Museum of Art", "topic": "Fashion history", "subtopic": "Museum collections", "format": "Website", "level": "Intro", "era": "All eras", "image": "https://cdn.sanity.io/images/cctd4ker/production/2b08e1eb0aebef011d6714992a3f9f855e6a4b40-3200x1800.jpg?w=600&q=75&auto=format"}, {"title": "The Museum at FIT", "url": "https://www.fitnyc.edu/museum/", "source": "The Museum at FIT", "topic": "Fashion history", "subtopic": "Museum collections", "format": "Website", "level": "Intro", "era": "All eras"}, {"title": "Kent State University Museum", "url": "https://www.kent.edu/museum", "source": "Kent State University Museum", "topic": "Fashion history", "subtopic": "Museum collections", "format": "Website", "level": "Intro", "era": "All eras"}, {"title": "Items: Is Fashion Modern?", "url": "https://www.moma.org/calendar/exhibitions/1638", "source": "Museum of Modern Art (MoMA)", "topic": "Fashion history", "subtopic": "Exhibitions", "format": "Exhibition", "level": "Intro", "era": "1900–1950", "image": "https://www.moma.org/d/assets/W1siZiIsIjIwMTYvMDQvMDUvMWFrOHp1bjFkYl91bm5hbWVkMzQuanBnIl0sWyJwIiwiY29udmVydCIsIi1xdWFsaXR5IDkwIC1yZXNpemUgMjAwMHgyMDAwXHUwMDNlIl1d/unnamed34.jpg?sha=70aaeb5a88e6c385"}, {"title": "Kente cloth: Inspired by a spider’s web", "url": "https://smarthistory.org/?p=20488", "source": "Smarthistory", "topic": "Textiles & dye traditions", "subtopic": "West Africa", "format": "Article", "level": "Intro", "era": "Before 1800"}, {"title": "Adinkra cloth", "url": "https://smarthistory.org/adinkra-cloth", "source": "Smarthistory", "topic": "Textiles & dye traditions", "subtopic": "West Africa", "format": "Article", "level": "Intro", "era": "Before 1800"}, {"title": "Adire African Textiles", "url": "https://www.adireafricantextiles.com/", "source": "Adire African Textiles", "topic": "Textiles & dye traditions", "subtopic": "West Africa", "format": "Website", "level": "Intro", "era": "All eras"}, {"title": "The Sari Series", "url": "https://thesariseries.com/", "source": "Border&Fall", "topic": "Textiles & dye traditions", "subtopic": "South Asia", "format": "Video", "level": "Intro", "era": "2000–today", "image": "https://thesariseries.com/wp-content/uploads/2017/08/The-Sari-Series.jpg"}, {"title": "Indian textiles", "url": "https://www.vam.ac.uk/articles/indian-textiles", "source": "Victoria and Albert Museum (V&A)", "topic": "Textiles & dye traditions", "subtopic": "South Asia", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://assets-cdn.vam.ac.uk/2021/12/10/11/47/57/ef006e2e-e021-4e3c-8e45-5fe87ddddeb3/640.jpg"}, {"title": "Indian Textiles: Nature & Making", "url": "https://artsandculture.google.com/story/YAUROUQuPAXOJw", "source": "Google Arts & Culture", "topic": "Textiles & dye traditions", "subtopic": "South Asia", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://lh3.googleusercontent.com/ci/AL18g_TRxAXthREvxuksIarDzJq1kgbVchHogduxzkzWCg_5IlkEyYgH-BqKM_xWNsg5Cfw8AkEd7g"}, {"title": "Japanese stencil dyeing", "url": "https://www.vam.ac.uk/blog/news/japanese-stencil-dyeing", "source": "Victoria and Albert Museum (V&A)", "topic": "Textiles & dye traditions", "subtopic": "Japan", "format": "Article", "level": "Intro", "era": "2000–today", "image": "https://www.vam.ac.uk/blog/wp-content/uploads/2015/04/01-Ingredients-for-the-ric-paste_resized_a1a398b6d3ca2d5f2ba57a6e8d403ec0.jpg"}, {"title": "Myriad Green Leaves (shibori kimono), Furusawa Machiko", "url": "https://collections.vam.ac.uk/item/O93513/myriad-green-leaves-kimono-furusawa-machiko/", "source": "Victoria and Albert Museum (V&A)", "topic": "Textiles & dye traditions", "subtopic": "Japan", "format": "Museum object", "level": "Intro", "era": "1980–2000", "image": "https://framemark.vam.ac.uk/collections/2006AM8153/full/!600,/0/default.jpg"}, {"title": "Native Fashion Now", "url": "https://www.pem.org/exhibitions/native-fashion-now", "source": "Peabody Essex Museum", "topic": "Textiles & dye traditions", "subtopic": "Indigenous North America", "format": "Exhibition", "level": "Intro", "era": "2000–today", "image": "https://s3.us-east-1.amazonaws.com/pem-org/images/search/_1200x630_crop_center-center_82_none/exNativeFashionNow_seo_1000_01.jpg?mtime=1698269248"}, {"title": "William Henry Perkin (mauve, the first synthetic dye)", "url": "https://www.sciencehistory.org/education/scientific-biographies/william-henry-perkin/", "source": "Science History Institute", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Article", "level": "Intro", "era": "1800s", "image": "https://www.sciencehistory.org/wp-content/uploads/2023/08/william_henry_perkin_painting.jpeg"}, {"title": "The Blue That Enchanted the World", "url": "https://www.smithsonianmag.com/arts-culture/indigo-making-comeback-south-carolina-180980987/", "source": "Smithsonian Magazine", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Article", "level": "Advanced", "era": "All eras"}, {"title": "Pigment Collection Colors All Aspects of the Museums", "url": "https://www.harvardartmuseums.org/article/pigment-collection-colors-all-aspects-of-the-museums", "source": "Harvard Art Museums", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://s3.amazonaws.com/media.harvardartmuseums.org/production/uploaded_files/tour_builder/o_1do94uiaocj6rsq1tnb1ee6kun7.jpg"}, {"title": "Tiny Little Jars Contain Big, Bold Colors In The Forbes Pigment Collection", "url": "https://www.npr.org/2020/10/29/927463499/tiny-little-jars-contain-big-bold-colors-in-the-forbes-pigment-collection", "source": "NPR", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://media.npr.org/assets/img/2020/10/24/samplesforbespigmentcoll_photocaitlincunningham_rs64581_pr_wide-10d1ad6de0e66840fb8c65c4bb071ff688687c53.jpg?s=1400&c=85&f=jpeg"}, {"title": "Werner’s Nomenclature of Colours (1814)", "url": "https://publicdomainreview.org/collection/werner-s-nomenclature-of-colours-1814/", "source": "The Public Domain Review", "topic": "Color", "subtopic": "Naming colors", "format": "Book", "level": "Intro", "era": "1800s", "image": "https://pdr-assets.b-cdn.net/collections/werner-s-nomenclature-of-colours-1814/gri_c00033125012743312_0066-copy.jpg"}, {"title": "Werner’s Nomenclature of Colours (interactive edition)", "url": "https://www.c82.net/werner", "source": "Nicholas Rougeux", "topic": "Color", "subtopic": "Naming colors", "format": "Interactive", "level": "Intro", "era": "1800s"}, {"title": "Adobe Color Wheel", "url": "https://color.adobe.com/create/color-wheel", "source": "Adobe", "topic": "Color", "subtopic": "Color theory", "format": "Tool", "level": "Intro", "era": "2000–today", "image": "https://color.adobe.com/create/media_114b5b3122a4ff08e85939a55adfaff5d556ce5bb.jpg?width=1200&format=pjpg&optimize=medium"}, {"title": "Albers color contrast explanation", "url": "https://cs.brown.edu/courses/cs092/VA10/HTML/AlbersExplanation.html", "source": "Brown University", "topic": "Color", "subtopic": "Color theory", "format": "Article", "level": "Intro", "era": "1950–1980"}, {"title": "Josef & Anni Albers Foundation", "url": "https://www.albersfoundation.org/", "source": "Josef & Anni Albers Foundation", "topic": "Color", "subtopic": "Color theory", "format": "Website", "level": "Intro", "era": "1950–1980", "image": "https://www.albersfoundation.org/images/social.jpg"}, {"title": "Pantone Color of the Year", "url": "https://www.pantone.com/color-of-the-year", "source": "Pantone", "topic": "Color", "subtopic": "Color today", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Yves Klein Archives", "url": "https://www.yvesklein.com/en/", "source": "Yves Klein Archives", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Website", "level": "Intro", "era": "1950–1980"}, {"title": "Ann Lowe (1898–1981)", "url": "https://nmaahc.si.edu/biography/ann-lowe-1898-1981", "source": "National Museum of African American History and Culture", "topic": "Designers: past", "subtopic": "Ann Lowe", "format": "Article", "level": "Intro", "era": "1950–1980"}, {"title": "1966–1967: Ann Lowe, American Beauty Dress", "url": "https://fashionhistory.fitnyc.edu/1966-lowe-american-beauty/", "source": "Fashion Institute of Technology (FIT)", "topic": "Designers: past", "subtopic": "Ann Lowe", "format": "Museum object", "level": "Intro", "era": "1950–1980"}, {"title": "Willi Smith: Street Couture", "url": "https://www.cooperhewitt.org/willismith/", "source": "Cooper Hewitt, Smithsonian Design Museum", "topic": "Designers: past", "subtopic": "Willi Smith", "format": "Exhibition", "level": "Intro", "era": "1980–2000", "image": "https://www.cooperhewitt.org/wp-content/uploads/2019/10/Willi-Smith_Peck_014-1.png"}, {"title": "Willi Smith Community Archive", "url": "https://willismitharchive.cargo.site/", "source": "Cooper Hewitt, Smithsonian Design Museum", "topic": "Designers: past", "subtopic": "Willi Smith", "format": "Image collection", "level": "Intro", "era": "1980–2000", "image": "https://freight.cargo.site/i/b4e9febaa7b80faf5b8c0e8f950baae89362e5ceb539bc14bb85016199d191d4/willisite.jpg"}, {"title": "Patrick Kelly: Runway of Love", "url": "https://www.philamuseum.org/exhibitions/patrick-kelly-runway-of-love", "source": "Philadelphia Museum of Art", "topic": "Designers: past", "subtopic": "Patrick Kelly", "format": "Exhibition", "level": "Intro", "era": "1980–2000"}, {"title": "Black Fashion Designers", "url": "https://www.fitnyc.edu/museum/exhibitions/black-fashion-designers.php", "source": "The Museum at FIT", "topic": "Designers: past", "subtopic": "Many designers", "format": "Exhibition", "level": "Intro", "era": "All eras"}, {"title": "Schiaparelli and Prada: Impossible Conversations", "url": "https://www.metmuseum.org/exhibitions/listings/2012/impossible-conversations", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Elsa Schiaparelli", "format": "Exhibition", "level": "Intro", "era": "1900–1950"}, {"title": "Gabrielle Chanel. Fashion Manifesto", "url": "https://www.vam.ac.uk/exhibitions/gabrielle-chanel-fashion-manifesto", "source": "Victoria and Albert Museum (V&A)", "topic": "Designers: past", "subtopic": "Gabrielle Chanel", "format": "Exhibition", "level": "Intro", "era": "1900–1950", "image": "https://assets-cdn.vam.ac.uk/2023/09/20/10/26/38/666a81d9-c9f6-4005-9433-f1d0ab4de86b/640.jpg"}, {"title": "Charles James: Beyond Fashion", "url": "https://www.metmuseum.org/exhibitions/listings/2014/charles-james-beyond-fashion", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Charles James", "format": "Exhibition", "level": "Intro", "era": "1900–1950"}, {"title": "Introducing Mary Quant", "url": "https://www.vam.ac.uk/articles/introducing-mary-quant", "source": "Victoria and Albert Museum (V&A)", "topic": "Designers: past", "subtopic": "Mary Quant", "format": "Article", "level": "Intro", "era": "1950–1980", "image": "https://assets-cdn.vam.ac.uk/2018/11/15/11/27/21/6092d2a9-8e3b-41d8-84b5-048194759701/640.jpg"}, {"title": "Musée Yves Saint Laurent Paris", "url": "https://museeyslparis.com/en/", "source": "Musée Yves Saint Laurent Paris", "topic": "Designers: past", "subtopic": "Yves Saint Laurent", "format": "Website", "level": "Intro", "era": "1950–1980", "image": "https://s3-eu-west-1.amazonaws.com/musee-ysl-paris/images/_1200x630_crop_center-center_82/D4A8302_A2_Def_170913_123352.jpg"}, {"title": "Yves Saint Laurent, Mondrian dress (1965)", "url": "https://www.metmuseum.org/art/collection/search/83442", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Yves Saint Laurent", "format": "Museum object", "level": "Intro", "era": "1950–1980"}, {"title": "Alexander McQueen: Savage Beauty", "url": "https://blog.metmuseum.org/alexandermcqueen/", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Alexander McQueen", "format": "Exhibition", "level": "Intro", "era": "1980–2000"}, {"title": "Superfine: Tailoring Black Style", "url": "https://www.metmuseum.org/exhibitions/superfine-tailoring-black-style", "source": "The Metropolitan Museum of Art", "topic": "Designers: today", "subtopic": "Black style", "format": "Exhibition", "level": "Intro", "era": "All eras", "image": "https://cdn.sanity.io/images/cctd4ker/production/324f9f04effe4570528b3a3d7bc318b0386f5866-5120x2880.jpg?w=600&q=75&auto=format"}, {"title": "Virgil Abloh: “Figures of Speech”", "url": "https://www.brooklynmuseum.org/exhibitions/virgil_abloh", "source": "Brooklyn Museum", "topic": "Designers: today", "subtopic": "Virgil Abloh", "format": "Exhibition", "level": "Intro", "era": "2000–today"}, {"title": "Rei Kawakubo/Comme des Garçons: Art of the In-Between", "url": "https://www.metmuseum.org/exhibitions/listings/2017/rei-kawakubo", "source": "The Metropolitan Museum of Art", "topic": "Designers: today", "subtopic": "Rei Kawakubo", "format": "Exhibition", "level": "Intro", "era": "1980–2000"}, {"title": "Iris van Herpen", "url": "https://www.irisvanherpen.com/", "source": "Iris van Herpen", "topic": "Designers: today", "subtopic": "Iris van Herpen", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Thebe Magugu", "url": "https://thebemagugu.com/", "source": "Thebe Magugu", "topic": "Designers: today", "subtopic": "Thebe Magugu", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Wales Bonner", "url": "https://walesbonner.com/", "source": "Wales Bonner", "topic": "Designers: today", "subtopic": "Grace Wales Bonner", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Kehinde Wiley", "url": "https://kehindewiley.com/", "source": "Kehinde Wiley", "topic": "Artists, portraits & pattern", "subtopic": "Kehinde Wiley", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Kehinde Wiley: A New Republic", "url": "https://www.brooklynmuseum.org/exhibitions/kehinde_wiley_new_republic", "source": "Brooklyn Museum", "topic": "Artists, portraits & pattern", "subtopic": "Kehinde Wiley", "format": "Exhibition", "level": "Intro", "era": "2000–today"}, {"title": "Barack Obama, portrait by Kehinde Wiley", "url": "https://npg.si.edu/object/npg_NPG.2018.16", "source": "National Portrait Gallery", "topic": "Artists, portraits & pattern", "subtopic": "Kehinde Wiley", "format": "Museum object", "level": "Intro", "era": "2000–today"}, {"title": "Amy Sherald: American Sublime (SFMOMA)", "url": "https://www.sfmoma.org/exhibition/amy-sherald-american-sublime/", "source": "San Francisco Museum of Modern Art", "topic": "Artists, portraits & pattern", "subtopic": "Amy Sherald", "format": "Exhibition", "level": "Intro", "era": "2000–today", "image": "https://d1hhug17qm51in.cloudfront.net/www-media/2024/06/24104747/SFMOMA-Amy_Sherald-0609_thumbnail2-scaled.jpg"}, {"title": "Amy Sherald: American Sublime (Baltimore Museum of Art)", "url": "https://artbma.org/exhibition/amy-sherald-american-sublime/", "source": "Baltimore Museum of Art", "topic": "Artists, portraits & pattern", "subtopic": "Amy Sherald", "format": "Exhibition", "level": "Intro", "era": "2000–today", "image": "https://artbma.org/wp-content/uploads/2026/02/sherald-hero-scaled-1.jpg"}, {"title": "Michelle LaVaughn Robinson Obama, portrait by Amy Sherald", "url": "https://npg.si.edu/object/npg_NPG.2018.15", "source": "National Portrait Gallery", "topic": "Artists, portraits & pattern", "subtopic": "Amy Sherald", "format": "Museum object", "level": "Intro", "era": "2000–today"}, {"title": "Mickalene Thomas", "url": "https://www.mickalenethomas.com/", "source": "Mickalene Thomas", "topic": "Artists, portraits & pattern", "subtopic": "Mickalene Thomas", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Introducing William Morris", "url": "https://www.vam.ac.uk/articles/introducing-william-morris", "source": "Victoria and Albert Museum (V&A)", "topic": "Artists, portraits & pattern", "subtopic": "William Morris", "format": "Article", "level": "Intro", "era": "1800s", "image": "https://assets-cdn.vam.ac.uk/2017/11/01/15/46/39/15b4a45d-9cc2-4c6c-ac7e-d9e78b13fdb8/640.jpg"}, {"title": "NYPL Digital Collections", "url": "https://digitalcollections.nypl.org/", "source": "New York Public Library", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras"}, {"title": "The Met Open Access", "url": "https://www.metmuseum.org/hubs/open-access", "source": "The Metropolitan Museum of Art", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://cdn.sanity.io/images/cctd4ker/production/21dd6ce604e4a86cb7236dd752af11100866fe75-5120x2880.jpg?w=600&q=75&auto=format"}, {"title": "Smithsonian Open Access", "url": "https://www.si.edu/openaccess", "source": "Smithsonian Institution", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://www.si.edu/sites/default/files/page_banner/social-banner.jpeg"}, {"title": "V&A Explore the Collections", "url": "https://www.vam.ac.uk/collections", "source": "Victoria and Albert Museum (V&A)", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://assets-cdn.vam.ac.uk/2026/12/01/09/53/51/8ac0cf1e-77ee-4cdc-a79f-1bc3ec99e2f4/640.jpg"}, {"title": "Kyoto Costume Institute Digital Archives", "url": "https://www.kci.or.jp/en/archives/", "source": "Kyoto Costume Institute", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://www.kci.or.jp/og.jpg"}, {"title": "Europeana Fashion", "url": "https://www.europeana.eu/en/themes/fashion", "source": "Europeana", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras"}];
+  const BUNDLED = [{"title": "Fashion History Timeline", "url": "https://fashionhistory.fitnyc.edu/", "source": "Fashion Institute of Technology (FIT)", "topic": "Fashion history", "subtopic": "Eras & styles", "format": "Timeline", "level": "Intro", "era": "All eras"}, {"title": "We Wear Culture", "url": "https://artsandculture.google.com/project/fashion", "source": "Google Arts & Culture", "topic": "Fashion history", "subtopic": "Eras & styles", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://lh3.googleusercontent.com/ci/AL18g_RDP-L7qy5iTm3jYbjlAyB9rxm6W6tcO2RffyabUeB9REXF-UiycRylSDgrQVthCI4QDxyshA"}, {"title": "Fashion: Explore the Collections", "url": "https://www.vam.ac.uk/collections/fashion", "source": "Victoria and Albert Museum (V&A)", "topic": "Fashion history", "subtopic": "Museum collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://assets-cdn.vam.ac.uk/2025/09/03/15/01/50/747773c1-1f11-4294-b753-88ef84373731/640.jpg"}, {"title": "The Costume Institute", "url": "https://www.metmuseum.org/departments/the-costume-institute", "source": "The Metropolitan Museum of Art", "topic": "Fashion history", "subtopic": "Museum collections", "format": "Website", "level": "Intro", "era": "All eras", "image": "https://cdn.sanity.io/images/cctd4ker/production/2b08e1eb0aebef011d6714992a3f9f855e6a4b40-3200x1800.jpg?w=600&q=75&auto=format"}, {"title": "The Museum at FIT", "url": "https://www.fitnyc.edu/museum/", "source": "The Museum at FIT", "topic": "Fashion history", "subtopic": "Museum collections", "format": "Website", "level": "Intro", "era": "All eras"}, {"title": "Kent State University Museum", "url": "https://www.kent.edu/museum", "source": "Kent State University Museum", "topic": "Fashion history", "subtopic": "Museum collections", "format": "Website", "level": "Intro", "era": "All eras"}, {"title": "Items: Is Fashion Modern?", "url": "https://www.moma.org/calendar/exhibitions/1638", "source": "Museum of Modern Art (MoMA)", "topic": "Fashion history", "subtopic": "Exhibitions", "format": "Exhibition", "level": "Intro", "era": "1900–1950", "image": "https://www.moma.org/d/assets/W1siZiIsIjIwMTYvMDQvMDUvMWFrOHp1bjFkYl91bm5hbWVkMzQuanBnIl0sWyJwIiwiY29udmVydCIsIi1xdWFsaXR5IDkwIC1yZXNpemUgMjAwMHgyMDAwXHUwMDNlIl1d/unnamed34.jpg?sha=70aaeb5a88e6c385"}, {"title": "Kente cloth: Inspired by a spider’s web", "url": "https://smarthistory.org/?p=20488", "source": "Smarthistory", "topic": "Textiles & dye traditions", "subtopic": "West Africa", "format": "Article", "level": "Intro", "era": "Before 1800"}, {"title": "Adinkra cloth", "url": "https://smarthistory.org/adinkra-cloth", "source": "Smarthistory", "topic": "Textiles & dye traditions", "subtopic": "West Africa", "format": "Article", "level": "Intro", "era": "Before 1800"}, {"title": "Adire African Textiles", "url": "https://www.adireafricantextiles.com/", "source": "Adire African Textiles", "topic": "Textiles & dye traditions", "subtopic": "West Africa", "format": "Website", "level": "Intro", "era": "All eras"}, {"title": "The Sari Series", "url": "https://thesariseries.com/", "source": "Border&Fall", "topic": "Textiles & dye traditions", "subtopic": "South Asia", "format": "Video", "level": "Intro", "era": "2000–today", "image": "https://thesariseries.com/wp-content/uploads/2017/08/The-Sari-Series.jpg"}, {"title": "Indian textiles", "url": "https://www.vam.ac.uk/articles/indian-textiles", "source": "Victoria and Albert Museum (V&A)", "topic": "Textiles & dye traditions", "subtopic": "South Asia", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://assets-cdn.vam.ac.uk/2021/12/10/11/47/57/ef006e2e-e021-4e3c-8e45-5fe87ddddeb3/640.jpg"}, {"title": "Indian Textiles: Nature & Making", "url": "https://artsandculture.google.com/story/YAUROUQuPAXOJw", "source": "Google Arts & Culture", "topic": "Textiles & dye traditions", "subtopic": "South Asia", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://lh3.googleusercontent.com/ci/AL18g_TRxAXthREvxuksIarDzJq1kgbVchHogduxzkzWCg_5IlkEyYgH-BqKM_xWNsg5Cfw8AkEd7g"}, {"title": "Japanese stencil dyeing", "url": "https://www.vam.ac.uk/blog/news/japanese-stencil-dyeing", "source": "Victoria and Albert Museum (V&A)", "topic": "Textiles & dye traditions", "subtopic": "Japan", "format": "Article", "level": "Intro", "era": "2000–today", "image": "https://www.vam.ac.uk/blog/wp-content/uploads/2015/04/01-Ingredients-for-the-ric-paste_resized_a1a398b6d3ca2d5f2ba57a6e8d403ec0.jpg"}, {"title": "Myriad Green Leaves (shibori kimono), Furusawa Machiko", "url": "https://collections.vam.ac.uk/item/O93513/myriad-green-leaves-kimono-furusawa-machiko/", "source": "Victoria and Albert Museum (V&A)", "topic": "Textiles & dye traditions", "subtopic": "Japan", "format": "Museum object", "level": "Intro", "era": "1980–2000", "image": "https://framemark.vam.ac.uk/collections/2006AM8153/full/!600,/0/default.jpg"}, {"title": "Native Fashion Now", "url": "https://www.pem.org/exhibitions/native-fashion-now", "source": "Peabody Essex Museum", "topic": "Textiles & dye traditions", "subtopic": "Indigenous North America", "format": "Exhibition", "level": "Intro", "era": "2000–today", "image": "https://s3.us-east-1.amazonaws.com/pem-org/images/search/_1200x630_crop_center-center_82_none/exNativeFashionNow_seo_1000_01.jpg?mtime=1698269248"}, {"title": "William Henry Perkin (mauve, the first synthetic dye)", "url": "https://www.sciencehistory.org/education/scientific-biographies/william-henry-perkin/", "source": "Science History Institute", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Article", "level": "Intro", "era": "1800s", "image": "https://www.sciencehistory.org/wp-content/uploads/2023/08/william_henry_perkin_painting.jpeg"}, {"title": "The Blue That Enchanted the World", "url": "https://www.smithsonianmag.com/arts-culture/indigo-making-comeback-south-carolina-180980987/", "source": "Smithsonian Magazine", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Article", "level": "Advanced", "era": "All eras"}, {"title": "Pigment Collection Colors All Aspects of the Museums", "url": "https://www.harvardartmuseums.org/article/pigment-collection-colors-all-aspects-of-the-museums", "source": "Harvard Art Museums", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://s3.amazonaws.com/media.harvardartmuseums.org/production/uploaded_files/tour_builder/o_1do94uiaocj6rsq1tnb1ee6kun7.jpg"}, {"title": "Tiny Little Jars Contain Big, Bold Colors In The Forbes Pigment Collection", "url": "https://www.npr.org/2020/10/29/927463499/tiny-little-jars-contain-big-bold-colors-in-the-forbes-pigment-collection", "source": "NPR", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://media.npr.org/assets/img/2020/10/24/samplesforbespigmentcoll_photocaitlincunningham_rs64581_pr_wide-10d1ad6de0e66840fb8c65c4bb071ff688687c53.jpg?s=1400&c=85&f=jpeg"}, {"title": "Werner’s Nomenclature of Colours (1814)", "url": "https://publicdomainreview.org/collection/werner-s-nomenclature-of-colours-1814/", "source": "The Public Domain Review", "topic": "Color", "subtopic": "Naming colors", "format": "Book", "level": "Intro", "era": "1800s", "image": "https://pdr-assets.b-cdn.net/collections/werner-s-nomenclature-of-colours-1814/gri_c00033125012743312_0066-copy.jpg"}, {"title": "Werner’s Nomenclature of Colours (interactive edition)", "url": "https://www.c82.net/werner", "source": "Nicholas Rougeux", "topic": "Color", "subtopic": "Naming colors", "format": "Interactive", "level": "Intro", "era": "1800s"}, {"title": "Adobe Color Wheel", "url": "https://color.adobe.com/create/color-wheel", "source": "Adobe", "topic": "Color", "subtopic": "Color theory", "format": "Tool", "level": "Intro", "era": "2000–today", "image": "https://color.adobe.com/create/media_114b5b3122a4ff08e85939a55adfaff5d556ce5bb.jpg?width=1200&format=pjpg&optimize=medium"}, {"title": "Albers color contrast explanation", "url": "https://cs.brown.edu/courses/cs092/VA10/HTML/AlbersExplanation.html", "source": "Brown University", "topic": "Color", "subtopic": "Color theory", "format": "Article", "level": "Intro", "era": "1950–1980"}, {"title": "Josef & Anni Albers Foundation", "url": "https://www.albersfoundation.org/", "source": "Josef & Anni Albers Foundation", "topic": "Color", "subtopic": "Color theory", "format": "Website", "level": "Intro", "era": "1950–1980", "image": "https://www.albersfoundation.org/images/social.jpg"}, {"title": "Pantone Color of the Year", "url": "https://www.pantone.com/color-of-the-year", "source": "Pantone", "topic": "Color", "subtopic": "Color today", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Yves Klein Archives", "url": "https://www.yvesklein.com/en/", "source": "Yves Klein Archives", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Website", "level": "Intro", "era": "1950–1980"}, {"title": "Ann Lowe (1898–1981)", "url": "https://nmaahc.si.edu/biography/ann-lowe-1898-1981", "source": "National Museum of African American History and Culture", "topic": "Designers: past", "subtopic": "Ann Lowe", "format": "Article", "level": "Intro", "era": "1950–1980"}, {"title": "1966–1967: Ann Lowe, American Beauty Dress", "url": "https://fashionhistory.fitnyc.edu/1966-lowe-american-beauty/", "source": "Fashion Institute of Technology (FIT)", "topic": "Designers: past", "subtopic": "Ann Lowe", "format": "Museum object", "level": "Intro", "era": "1950–1980"}, {"title": "Willi Smith: Street Couture", "url": "https://www.cooperhewitt.org/willismith/", "source": "Cooper Hewitt, Smithsonian Design Museum", "topic": "Designers: past", "subtopic": "Willi Smith", "format": "Exhibition", "level": "Intro", "era": "1980–2000", "image": "https://www.cooperhewitt.org/wp-content/uploads/2019/10/Willi-Smith_Peck_014-1.png"}, {"title": "Willi Smith Community Archive", "url": "https://willismitharchive.cargo.site/", "source": "Cooper Hewitt, Smithsonian Design Museum", "topic": "Designers: past", "subtopic": "Willi Smith", "format": "Image collection", "level": "Intro", "era": "1980–2000", "image": "https://freight.cargo.site/i/b4e9febaa7b80faf5b8c0e8f950baae89362e5ceb539bc14bb85016199d191d4/willisite.jpg"}, {"title": "Patrick Kelly: Runway of Love", "url": "https://www.philamuseum.org/exhibitions/patrick-kelly-runway-of-love", "source": "Philadelphia Museum of Art", "topic": "Designers: past", "subtopic": "Patrick Kelly", "format": "Exhibition", "level": "Intro", "era": "1980–2000"}, {"title": "Black Fashion Designers", "url": "https://www.fitnyc.edu/museum/exhibitions/black-fashion-designers.php", "source": "The Museum at FIT", "topic": "Designers: past", "subtopic": "Many designers", "format": "Exhibition", "level": "Intro", "era": "All eras"}, {"title": "Schiaparelli and Prada: Impossible Conversations", "url": "https://www.metmuseum.org/exhibitions/listings/2012/impossible-conversations", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Elsa Schiaparelli", "format": "Exhibition", "level": "Intro", "era": "1900–1950"}, {"title": "Gabrielle Chanel. Fashion Manifesto", "url": "https://www.vam.ac.uk/exhibitions/gabrielle-chanel-fashion-manifesto", "source": "Victoria and Albert Museum (V&A)", "topic": "Designers: past", "subtopic": "Gabrielle Chanel", "format": "Exhibition", "level": "Intro", "era": "1900–1950", "image": "https://assets-cdn.vam.ac.uk/2023/09/20/10/26/38/666a81d9-c9f6-4005-9433-f1d0ab4de86b/640.jpg"}, {"title": "Charles James: Beyond Fashion", "url": "https://www.metmuseum.org/exhibitions/listings/2014/charles-james-beyond-fashion", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Charles James", "format": "Exhibition", "level": "Intro", "era": "1900–1950"}, {"title": "Introducing Mary Quant", "url": "https://www.vam.ac.uk/articles/introducing-mary-quant", "source": "Victoria and Albert Museum (V&A)", "topic": "Designers: past", "subtopic": "Mary Quant", "format": "Article", "level": "Intro", "era": "1950–1980", "image": "https://assets-cdn.vam.ac.uk/2018/11/15/11/27/21/6092d2a9-8e3b-41d8-84b5-048194759701/640.jpg"}, {"title": "Musée Yves Saint Laurent Paris", "url": "https://museeyslparis.com/en/", "source": "Musée Yves Saint Laurent Paris", "topic": "Designers: past", "subtopic": "Yves Saint Laurent", "format": "Website", "level": "Intro", "era": "1950–1980", "image": "https://s3-eu-west-1.amazonaws.com/musee-ysl-paris/images/_1200x630_crop_center-center_82/D4A8302_A2_Def_170913_123352.jpg"}, {"title": "Yves Saint Laurent, Mondrian dress (1965)", "url": "https://www.metmuseum.org/art/collection/search/83442", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Yves Saint Laurent", "format": "Museum object", "level": "Intro", "era": "1950–1980"}, {"title": "Alexander McQueen: Savage Beauty", "url": "https://blog.metmuseum.org/alexandermcqueen/", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Alexander McQueen", "format": "Exhibition", "level": "Intro", "era": "1980–2000"}, {"title": "Superfine: Tailoring Black Style", "url": "https://www.metmuseum.org/exhibitions/superfine-tailoring-black-style", "source": "The Metropolitan Museum of Art", "topic": "Designers: today", "subtopic": "Black style", "format": "Exhibition", "level": "Intro", "era": "All eras", "image": "https://cdn.sanity.io/images/cctd4ker/production/324f9f04effe4570528b3a3d7bc318b0386f5866-5120x2880.jpg?w=600&q=75&auto=format"}, {"title": "Virgil Abloh: “Figures of Speech”", "url": "https://www.brooklynmuseum.org/exhibitions/virgil_abloh", "source": "Brooklyn Museum", "topic": "Designers: today", "subtopic": "Virgil Abloh", "format": "Exhibition", "level": "Intro", "era": "2000–today"}, {"title": "Rei Kawakubo/Comme des Garçons: Art of the In-Between", "url": "https://www.metmuseum.org/exhibitions/listings/2017/rei-kawakubo", "source": "The Metropolitan Museum of Art", "topic": "Designers: today", "subtopic": "Rei Kawakubo", "format": "Exhibition", "level": "Intro", "era": "1980–2000"}, {"title": "Iris van Herpen", "url": "https://www.irisvanherpen.com/", "source": "Iris van Herpen", "topic": "Designers: today", "subtopic": "Iris van Herpen", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Thebe Magugu", "url": "https://thebemagugu.com/", "source": "Thebe Magugu", "topic": "Designers: today", "subtopic": "Thebe Magugu", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Wales Bonner", "url": "https://walesbonner.com/", "source": "Wales Bonner", "topic": "Designers: today", "subtopic": "Grace Wales Bonner", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Kehinde Wiley", "url": "https://kehindewiley.com/", "source": "Kehinde Wiley", "topic": "Artists, portraits & pattern", "subtopic": "Kehinde Wiley", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Kehinde Wiley: A New Republic", "url": "https://www.brooklynmuseum.org/exhibitions/kehinde_wiley_new_republic", "source": "Brooklyn Museum", "topic": "Artists, portraits & pattern", "subtopic": "Kehinde Wiley", "format": "Exhibition", "level": "Intro", "era": "2000–today"}, {"title": "Barack Obama, portrait by Kehinde Wiley", "url": "https://npg.si.edu/object/npg_NPG.2018.16", "source": "National Portrait Gallery", "topic": "Artists, portraits & pattern", "subtopic": "Kehinde Wiley", "format": "Museum object", "level": "Intro", "era": "2000–today"}, {"title": "Amy Sherald: American Sublime (SFMOMA)", "url": "https://www.sfmoma.org/exhibition/amy-sherald-american-sublime/", "source": "San Francisco Museum of Modern Art", "topic": "Artists, portraits & pattern", "subtopic": "Amy Sherald", "format": "Exhibition", "level": "Intro", "era": "2000–today", "image": "https://d1hhug17qm51in.cloudfront.net/www-media/2024/06/24104747/SFMOMA-Amy_Sherald-0609_thumbnail2-scaled.jpg"}, {"title": "Amy Sherald: American Sublime (Baltimore Museum of Art)", "url": "https://artbma.org/exhibition/amy-sherald-american-sublime/", "source": "Baltimore Museum of Art", "topic": "Artists, portraits & pattern", "subtopic": "Amy Sherald", "format": "Exhibition", "level": "Intro", "era": "2000–today", "image": "https://artbma.org/wp-content/uploads/2026/02/sherald-hero-scaled-1.jpg"}, {"title": "Michelle LaVaughn Robinson Obama, portrait by Amy Sherald", "url": "https://npg.si.edu/object/npg_NPG.2018.15", "source": "National Portrait Gallery", "topic": "Artists, portraits & pattern", "subtopic": "Amy Sherald", "format": "Museum object", "level": "Intro", "era": "2000–today"}, {"title": "Mickalene Thomas", "url": "https://www.mickalenethomas.com/", "source": "Mickalene Thomas", "topic": "Artists, portraits & pattern", "subtopic": "Mickalene Thomas", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Introducing William Morris", "url": "https://www.vam.ac.uk/articles/introducing-william-morris", "source": "Victoria and Albert Museum (V&A)", "topic": "Artists, portraits & pattern", "subtopic": "William Morris", "format": "Article", "level": "Intro", "era": "1800s", "image": "https://assets-cdn.vam.ac.uk/2017/11/01/15/46/39/15b4a45d-9cc2-4c6c-ac7e-d9e78b13fdb8/640.jpg"}, {"title": "NYPL Digital Collections", "url": "https://digitalcollections.nypl.org/", "source": "New York Public Library", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras"}, {"title": "The Met Open Access", "url": "https://www.metmuseum.org/hubs/open-access", "source": "The Metropolitan Museum of Art", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://cdn.sanity.io/images/cctd4ker/production/21dd6ce604e4a86cb7236dd752af11100866fe75-5120x2880.jpg?w=600&q=75&auto=format"}, {"title": "Smithsonian Open Access", "url": "https://www.si.edu/openaccess", "source": "Smithsonian Institution", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://www.si.edu/sites/default/files/page_banner/social-banner.jpeg"}, {"title": "V&A Explore the Collections", "url": "https://www.vam.ac.uk/collections", "source": "Victoria and Albert Museum (V&A)", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://assets-cdn.vam.ac.uk/2026/12/01/09/53/51/8ac0cf1e-77ee-4cdc-a79f-1bc3ec99e2f4/640.jpg"}, {"title": "Kyoto Costume Institute Digital Archives", "url": "https://www.kci.or.jp/en/archives/", "source": "Kyoto Costume Institute", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://www.kci.or.jp/og.jpg"}, {"title": "Europeana Fashion", "url": "https://www.europeana.eu/en/themes/fashion", "source": "Europeana", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras"}, {"title": "Africa Fashion", "url": "https://www.vam.ac.uk/exhibitions/africa-fashion", "source": "Victoria and Albert Museum (V&A)", "topic": "Designers: today", "subtopic": "African designers", "format": "Exhibition", "level": "Intro", "era": "All eras", "image": "https://assets-cdn.vam.ac.uk/2022/06/08/13/55/43/a0a07dbc-dcec-4909-ab12-1b5f46251329/640.jpg", "featured": "yes"}, {"title": "About the Africa Fashion exhibition", "url": "https://www.vam.ac.uk/articles/about-the-africa-fashion-exhibition", "source": "Victoria and Albert Museum (V&A)", "topic": "Designers: past", "subtopic": "African designers", "format": "Article", "level": "Intro", "era": "1950–1980", "image": "https://assets-cdn.vam.ac.uk/2022/01/27/16/50/12/68ede119-fc0b-4366-91a2-2fea88c2f01e/640.jpg", "featured": "yes"}, {"title": "Elizabeth Keckly", "url": "https://www.nps.gov/foth/learn/historyculture/elizabeth-keckly.htm", "source": "National Park Service (Ford's Theatre)", "topic": "Designers: past", "subtopic": "Elizabeth Keckly", "format": "Article", "level": "Intro", "era": "1800s", "image": "https://www.nps.gov/foth/learn/historyculture/images/Elizabeth_Keckley-_1861.png", "featured": "yes"}, {"title": "1863 – Elizabeth Keckley, Striped evening dress for Mary Todd Lincoln", "url": "https://fashionhistory.fitnyc.edu/1863-keckley-striped-evening-dress/", "source": "Fashion Institute of Technology (FIT)", "topic": "Designers: past", "subtopic": "Elizabeth Keckly", "format": "Museum object", "level": "Intro", "era": "1800s", "featured": "yes"}, {"title": "Mary Lincoln's Dress", "url": "https://www.si.edu/object/mary-lincolns-dress:nmah_1359703", "source": "Smithsonian National Museum of American History", "topic": "Designers: past", "subtopic": "Elizabeth Keckly", "format": "Museum object", "level": "Intro", "era": "1800s", "image": "https://ids.si.edu/ids/deliveryService?id=NMAH-2008-9506-000002", "featured": "yes"}, {"title": "Black Dressmakers for First Ladies", "url": "https://blogs.loc.gov/loc/2023/12/black-dressmakers-for-first-ladies/", "source": "Library of Congress", "topic": "Designers: past", "subtopic": "Many designers", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://blogs.loc.gov/loc/files/2023/10/KennedyFinal-copy.jpg", "featured": "yes"}, {"title": "Defying Gravity: Zelda Wynn Valdes and Joyce Bryant", "url": "https://www.metmuseum.org/perspectives/zelda-wynn-valdes-and-joyce-bryant", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Zelda Wynn Valdes", "format": "Article", "level": "Intro", "era": "1950–1980", "image": "https://cdn.sanity.io/images/cctd4ker/production/33f94ee1580935d345114b1b106bf35e17845902-1920x983.jpg?rect=48,0,1753,983&w=600&q=75&auto=format", "featured": "yes"}, {"title": "Black beaded dress designed by Zelda Wynn and worn by Ella Fitzgerald", "url": "https://www.si.edu/object/black-beaded-dress-designed-zelda-wynn-and-worn-ella-fitzgerald:nmaahc_2010.20.1", "source": "National Museum of African American History and Culture", "topic": "Designers: past", "subtopic": "Zelda Wynn Valdes", "format": "Museum object", "level": "Intro", "era": "1900–1950", "image": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2010_20_1a_009", "featured": "yes"}, {"title": "Dress designed by Ann Lowe (mid-1950s)", "url": "https://www.si.edu/object/dress-designed-ann-lowe:nmaahc_2007.3.25", "source": "National Museum of African American History and Culture", "topic": "Designers: past", "subtopic": "Ann Lowe", "format": "Museum object", "level": "Intro", "era": "1950–1980", "image": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2007_3_25_001", "featured": "yes"}, {"title": "Ann Lowe: American Couturier", "url": "https://www.winterthur.org/ann-lowe-american-couturier-press-release/", "source": "Winterthur Museum, Garden & Library", "topic": "Designers: past", "subtopic": "Ann Lowe", "format": "Exhibition", "level": "Intro", "era": "1950–1980", "image": "https://www.winterthur.org/wp-content/uploads/Ann-Lowe-Web-Thumbnail.jpg", "featured": "yes"}, {"title": "Stephen Burrows: When Fashion Danced", "url": "https://www.mcny.org/exhibition/stephen-burrows", "source": "Museum of the City of New York", "topic": "Designers: past", "subtopic": "Stephen Burrows", "format": "Exhibition", "level": "Intro", "era": "1950–1980", "image": "https://www.mcny.org/sites/default/files/styles/mcny_open_graph/public/stephen-burrows.jpg?itok=uWAG9p6y", "featured": "yes"}, {"title": "1943–present: Stephen Burrows", "url": "https://fashionhistory.fitnyc.edu/1943-present-stephen-burrows/", "source": "Fashion Institute of Technology (FIT)", "topic": "Designers: past", "subtopic": "Stephen Burrows", "format": "Article", "level": "Intro", "era": "1950–1980", "featured": "yes"}, {"title": "A Look at the Black Fashion Museum Collection and Designer Peter Davy", "url": "https://artsandculture.google.com/story/_QWxdNNzX8ltJw", "source": "National Museum of African American History and Culture", "topic": "Designers: past", "subtopic": "Black Fashion Museum", "format": "Article", "level": "Intro", "era": "1950–1980", "image": "https://lh3.googleusercontent.com/ci/AL18g_TmeS_iTVi07KgZrvfdpfUm9K_BL8f-mxyYwpbfiovs-RzD5OOXhQH8_XlTweVbLohaSf8siD0", "featured": "yes"}, {"title": "Becoming Dapper Dan", "url": "https://www.metmuseum.org/perspectives/dapper-dan-monique-long", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Dapper Dan", "format": "Article", "level": "Intro", "era": "1980–2000", "image": "https://cdn.sanity.io/images/cctd4ker/production/750599b4bfb9b81eb4bd7b404e59ba1b14787813-1920x983.jpg?w=600&q=75&auto=format", "featured": "yes"}, {"title": "“So We Don’t Forget Each Other”: Patrick Kelly and the Politics of Gifting", "url": "https://www.metmuseum.org/perspectives/patrick-kelly-political-gifting", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Patrick Kelly", "format": "Article", "level": "Intro", "era": "1980–2000", "image": "https://cdn.sanity.io/images/cctd4ker/production/7114f929b8ddcf4796984ceb141250440326ba09-1920x983.jpg?w=600&q=75&auto=format", "featured": "yes"}, {"title": "Fashioning an African American Lexicon", "url": "https://www.metmuseum.org/perspectives/fashioning-african-american-lexicon", "source": "The Metropolitan Museum of Art", "topic": "Designers: today", "subtopic": "Many designers", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://cdn.sanity.io/images/cctd4ker/production/ff155264ee2e28898ca9438a073d022f0188fd62-1920x983.jpg?w=600&q=75&auto=format", "featured": "yes"}, {"title": "Everything’s for Real: Recollections of Black Style", "url": "https://www.metmuseum.org/perspectives/everythings-for-real-recollections-of-black-style", "source": "The Metropolitan Museum of Art", "topic": "Designers: today", "subtopic": "Black style", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://cdn.sanity.io/images/cctd4ker/production/fa0d945818bd3b5edf3490cb100a0932865fdb43-5120x2880.jpg?w=600&q=75&auto=format", "featured": "yes"}, {"title": "Fresh, Fly, and Fabulous: Fifty Years of Hip Hop Style", "url": "https://www.fitnyc.edu/museum/exhibitions/hip-hop-style.php", "source": "The Museum at FIT", "topic": "Designers: today", "subtopic": "Hip hop style", "format": "Exhibition", "level": "Intro", "era": "1980–2000", "image": "https://www.fitnyc.edu//museum/images/home-mfit-hip-hop-banner.jpg", "featured": "yes"}, {"title": "Early Style in Hip Hop", "url": "https://artsandculture.google.com/story/fQVRbFHKwuzsKg", "source": "Google Arts & Culture", "topic": "Designers: today", "subtopic": "Hip hop style", "format": "Article", "level": "Intro", "era": "1980–2000", "image": "https://lh3.googleusercontent.com/ci/AL18g_RBiEvlQKeEAXAVdZD7GPtiBiFFwfSfT5KTo6YdZRk9ao29O0VulXIZ592wIfiLLHcS-lZNKAeW", "featured": "yes"}, {"title": "Ruth E. Carter: Afrofuturism in Costume Design", "url": "https://ncartmuseum.org/ruth-e-carter-afrofuturism-in-costume-design/", "source": "North Carolina Museum of Art", "topic": "Designers: today", "subtopic": "Ruth E. Carter", "format": "Exhibition", "level": "Intro", "era": "2000–today", "image": "https://ncartmuseum.org/wp-content/uploads/2023/03/Cover-Photo-for-Ruth-E.-Carter-General-Blog-Post-323.jpg", "featured": "yes"}, {"title": "Ruth Carter’s Radical, Afrofuturist Fashion", "url": "https://hyperallergic.com/611699/ruth-carter-afrofuturism-in-costume-design-scad/", "source": "Hyperallergic", "topic": "Designers: today", "subtopic": "Ruth E. Carter", "format": "Article", "level": "Intro", "era": "2000–today", "image": "https://storage.ghost.io/c/51/f8/51f871d8-b6be-4a73-b958-0ca4fff0110a/content/images/hyperallergic-newspack-s3-amazonaws-com/uploads/2020/12/carter_signature_image_credit_awol-erizku-for-the-new-yorker-1-1.jpg", "featured": "yes"}, {"title": "¡Moda Hoy! Latin American and Latinx Fashion Design Today", "url": "https://www.fitnyc.edu/museum/exhibitions/moda-hoy/", "source": "The Museum at FIT", "topic": "Designers: today", "subtopic": "Latin American & Latinx designers", "format": "Exhibition", "level": "Intro", "era": "2000–today", "featured": "yes"}, {"title": "The Absence of Latinx Designers in Fashion Archives", "url": "https://www.latinxproject.nyu.edu/intervenxions/the-absence-of-latinx-designers-in-fashion-archives", "source": "NYU Latinx Project", "topic": "Designers: today", "subtopic": "Latin American & Latinx designers", "format": "Article", "level": "Advanced", "era": "All eras", "featured": "yes"}, {"title": "Harlem's Fashion Row", "url": "https://www.harlemsfashionrow.com/", "source": "Harlem's Fashion Row", "topic": "Designers: today", "subtopic": "Many designers", "format": "Website", "level": "Intro", "era": "2000–today", "featured": "yes"}, {"title": "Kingdoms of the Savanna: The Kuba Kingdom", "url": "https://www.metmuseum.org/essays/kingdoms-of-the-savanna-the-kuba-kingdom", "source": "The Metropolitan Museum of Art", "topic": "Textiles & dye traditions", "subtopic": "Central Africa", "format": "Article", "level": "Intro", "era": "Before 1800", "featured": "yes"}, {"title": "Double Prestige Panel, Kuba peoples", "url": "https://www.metmuseum.org/art/collection/search/318398", "source": "The Metropolitan Museum of Art", "topic": "Textiles & dye traditions", "subtopic": "Central Africa", "format": "Museum object", "level": "Intro", "era": "1800s", "featured": "yes"}, {"title": "Andean Textiles", "url": "https://www.metmuseum.org/essays/andean-textiles", "source": "The Metropolitan Museum of Art", "topic": "Textiles & dye traditions", "subtopic": "Andes", "format": "Article", "level": "Intro", "era": "Before 1800", "featured": "yes"}, {"title": "Museo Ixchel del Traje Indígena", "url": "https://artsandculture.google.com/partner/museo-ixchel-del-traje-indigena", "source": "Google Arts & Culture", "topic": "Textiles & dye traditions", "subtopic": "Maya Guatemala", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://lh3.googleusercontent.com/ci/AL18g_Q4G8GIY0GdaFZXfCxpBkyK8rpA6OFNhZIHrJ59upa2At7zI47i-3lIutmqOzcaUixjuoJlFyU", "featured": "yes"}, {"title": "Ceremonial huipil with bird motif", "url": "https://artsandculture.google.com/asset/ceremonial-huipil-with-bird-motif/BQFsdFwb9V84qA", "source": "Museo Ixchel del Traje Indígena", "topic": "Textiles & dye traditions", "subtopic": "Maya Guatemala", "format": "Museum object", "level": "Intro", "era": "All eras", "image": "https://lh3.googleusercontent.com/ci/AL18g_RBy_TNeXwiIChg4V6HnmPkVFEd02V-S_5mzUlN8jhfEIhkYT59yeftMo5L_mf--RrNAHpUhd8", "featured": "yes"}, {"title": "The Spinning Wheel of Democracy", "url": "https://www.vam.ac.uk/blog/fabric-of-india/the-spinning-wheel-of-democracy", "source": "Victoria and Albert Museum (V&A)", "topic": "Textiles & dye traditions", "subtopic": "South Asia", "format": "Article", "level": "Intro", "era": "1900–1950", "image": "https://www.vam.ac.uk/blog/wp-content/uploads/2015/05/shaheed-2_e7338d1ba0d91d31a0176c6779be5a69.jpg", "featured": "yes"}, {"title": "Location Scout: The Khadi weavers of Kaladera", "url": "https://www.vam.ac.uk/blog/fabric-of-india/location-scout-the-khadi-weavers-of-kaladera", "source": "Victoria and Albert Museum (V&A)", "topic": "Textiles & dye traditions", "subtopic": "South Asia", "format": "Article", "level": "Intro", "era": "2000–today", "image": "https://www.vam.ac.uk/blog/wp-content/uploads/2015/02/P1000394_0748c92fa2fc4e7dfce9c37c294bd7bc.jpg", "featured": "yes"}, {"title": "Joy to the World (Carnival costume design), Peter Minshall", "url": "https://collections.vam.ac.uk/item/O1353807/joy-to-the-world-costume-design-peter-minshall", "source": "Victoria and Albert Museum (V&A)", "topic": "Designers: past", "subtopic": "Peter Minshall", "format": "Museum object", "level": "Intro", "era": "1980–2000", "image": "https://framemark.vam.ac.uk/collections/2016JE7855/full/!600,/0/default.jpg", "featured": "yes"}, {"title": "Frida Kahlo: Making Her Self Up", "url": "https://www.vam.ac.uk/exhibitions/frida-kahlos-wardrobe", "source": "Victoria and Albert Museum (V&A)", "topic": "Artists, portraits & pattern", "subtopic": "Frida Kahlo", "format": "Exhibition", "level": "Intro", "era": "1900–1950", "image": "https://assets-cdn.vam.ac.uk/2018/06/15/13/28/50/7abd91ab-3934-4ca6-9bd4-789ed627645d/640.jpg", "featured": "yes"}, {"title": "Making her self up – Frida Kahlo", "url": "https://www.vam.ac.uk/articles/making-her-self-up", "source": "Victoria and Albert Museum (V&A)", "topic": "Artists, portraits & pattern", "subtopic": "Frida Kahlo", "format": "Article", "level": "Intro", "era": "1900–1950", "image": "https://assets-cdn.vam.ac.uk/2018/05/04/11/36/32/eb8a806d-c534-408e-8dd3-d4252b22012f/640.jpg", "featured": "yes"}, {"title": "Gee's Bend", "url": "https://www.soulsgrowndeep.org/gees-bend-quiltmakers", "source": "Souls Grown Deep", "topic": "Artists, portraits & pattern", "subtopic": "Gee's Bend quilts", "format": "Website", "level": "Intro", "era": "All eras", "featured": "yes"}, {"title": "100 Years of Gee's Bend Quilts: 1940s – 1950s", "url": "https://artsandculture.google.com/story/cQVxUX3HTiyqqA", "source": "Google Arts & Culture", "topic": "Artists, portraits & pattern", "subtopic": "Gee's Bend quilts", "format": "Image collection", "level": "Intro", "era": "1900–1950", "image": "https://lh3.googleusercontent.com/ci/AL18g_S_skkrD_iWoCnr2GZuBv-bMXOqWMeflSrlyzkwglCSJLAqjyFn9sRO4wet3F0hnZMCTqngWrM", "featured": "yes"}, {"title": "Yinka Shonibare", "url": "https://studiomuseum.org/artists/yinka-shonibare", "source": "The Studio Museum in Harlem", "topic": "Artists, portraits & pattern", "subtopic": "Yinka Shonibare", "format": "Website", "level": "Intro", "era": "2000–today", "image": "https://studiomuseum.imgix.net/images/Hopscotch.jpg", "featured": "yes"}];
 
+  loadSiteText();
   loadResources();
 })();
 </script>
