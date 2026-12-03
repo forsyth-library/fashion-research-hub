@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forsyth Campus Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1f1f1f; --ink-2: #4a443e; --muted: #6b645c; --faint: #8a837b;
+    --line: #e6e2dc; --line-2: #cfc8bf; --paper: #ffffff; --wash: #f5f2ee; --img-bg: #efebe6;
+    --accent: #e8564f; --link: #b42318;
+    --serif: 'Bitter', Georgia, serif; --sans: 'Source Sans 3', system-ui, sans-serif;
+    --wrap: 1160px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--paper); font-size: 17px; line-height: 1.5; }
+  a { color: var(--ink); text-decoration: none; }
+  a:hover { color: var(--link); }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  img { display: block; }
+  h1, h2, h3 { font-family: var(--serif); margin: 0; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 40px; }
+  .skip { position: absolute; left: -9999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 14px; z-index: 10; }
+  .skip:focus { left: 8px; color: #fff; }
+  .placeholder { color: var(--faint); }
+
+  /* Shared bits */
+  .rule { width: 120px; height: 5px; background: var(--accent); }
+  .crumbs { font-size: 15px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
+  .crumbs a { color: var(--muted); }
+  .crumbs a:hover { color: var(--link); }
+  .page-head { padding-top: 48px; display: flex; flex-direction: column; gap: 18px; }
+  .page-title { font-weight: 400; font-size: clamp(38px, 5vw, 52px); line-height: 1.05; }
+  .lede { margin: 0; max-width: 640px; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+  .kicker { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; }
+  .pill:hover { border-color: var(--ink); color: var(--ink); }
+  .pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font: inherit; font-size: 16px; cursor: pointer; }
+  .btn:hover { color: #fff; background: #000; }
+  .btn-line { background: var(--paper); color: var(--ink); }
+  .btn-line:hover { background: var(--wash); color: var(--ink); }
+
+  /* Home */
+  .hero { position: relative; height: 460px; overflow: hidden; background: #2a2622; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: rgba(24, 20, 17, .55); }
+  .hero-inner { position: relative; z-index: 1; height: 100%; max-width: 1040px; margin: 0 auto; padding: 0 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 22px; }
+  .hero .placeholder { color: rgba(255, 255, 255, .7); }
+  .hero h1 { font-weight: 400; font-size: clamp(40px, 6vw, 64px); line-height: 1.1; color: #fff; }
+  .hero .rule { width: min(560px, 80%); }
+  .home-intro { max-width: 720px; margin: 64px auto 56px; text-align: center; font-size: 19px; line-height: 1.6; color: var(--ink-2); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px 32px; }
+  .tile { display: flex; flex-direction: column; gap: 14px; }
+  .tile-img { aspect-ratio: 4 / 3; overflow: hidden; background: var(--img-bg); }
+  .tile-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .tile:hover .tile-img img { transform: scale(1.03); }
+  .tile-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 2px solid var(--ink); padding-top: 12px; }
+  .tile-name { font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.2; }
+  .tile:hover .tile-name { color: var(--link); }
+  .tile-count { font-size: 15px; color: var(--muted); white-space: nowrap; }
+  .panels { margin: 80px 0 96px; display: flex; flex-wrap: wrap; gap: 32px; }
+  .panel { flex: 1 1 420px; display: flex; flex-direction: column; gap: 16px; padding: 32px; background: var(--wash); }
+  .panel-title { font-family: var(--serif); font-size: 24px; font-weight: 500; }
+  .panel:hover .panel-title { color: var(--link); }
+  .bars { display: flex; gap: 6px; align-items: flex-end; height: 56px; }
+  .bars span { flex: 1; }
+  .strip { display: flex; height: 56px; }
+  .strip span { flex: 1; }
+
+  /* Topic */
+  .topic-head { display: flex; flex-wrap: wrap; min-height: 300px; background: var(--wash); }
+  .topic-head-text { flex: 1 1 460px; padding: 40px 40px 44px max(40px, calc((100% - var(--wrap)) / 2 + 40px)); display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+  .topic-head-img { flex: 1 1 420px; min-height: 260px; position: relative; background: var(--img-bg); }
+  .topic-head-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .subnav { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .subnav nav { padding-top: 14px; padding-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .sec { padding-top: 40px; scroll-margin-top: 90px; }
+  .sec h2 { margin-bottom: 24px; font-weight: 500; font-size: 30px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 32px 28px; }
+  .card { display: flex; flex-direction: column; gap: 10px; }
+  .card-img { aspect-ratio: 3 / 2; overflow: hidden; background: var(--img-bg); }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; }
+  .card-swatch { aspect-ratio: 3 / 2; display: flex; align-items: flex-end; padding: 16px; font-family: var(--serif); font-size: 20px; line-height: 1.2; }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .card-title { font-family: var(--serif); font-size: 19px; font-weight: 500; line-height: 1.3; }
+  .card:hover .card-title { text-decoration: underline; text-underline-offset: 3px; }
+  .card-source { font-size: 15px; color: var(--muted); }
+  .card-why { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .tools-band { margin: 72px 0 80px; padding: 32px; background: var(--wash); display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+  .tools-band .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .empty { color: var(--muted); padding: 24px 0; }
+
+  /* Timeline */
+  .tl-scroll { position: relative; overflow-x: auto; margin-top: 48px; padding-bottom: 8px; }
+  .tl-line { position: absolute; left: 0; right: 0; top: 21px; height: 2px; background: var(--ink); }
+  .tl-stops { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(130px, 1fr); }
+  .tl-stop { background: none; border: 0; padding: 0 4px; display: flex; flex-direction: column; align-items: center; gap: 14px; font: inherit; color: var(--ink-2); cursor: pointer; min-height: 44px; }
+  .tl-dot { width: 16px; height: 16px; margin-top: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+  .tl-name { font-family: var(--serif); font-size: 20px; }
+  .tl-count { font-size: 14px; color: var(--muted); }
+  .tl-stop:hover .tl-name { color: var(--link); }
+  .tl-stop[aria-pressed="true"] { color: var(--ink); }
+  .tl-stop[aria-pressed="true"] .tl-dot { width: 26px; height: 26px; margin-top: 9px; background: var(--accent); border-color: var(--accent); }
+  .tl-stop[aria-pressed="true"] .tl-name { font-weight: 600; }
+  .tl-body { margin: 48px 0 80px; border-top: 1px solid var(--line); padding-top: 36px; }
+  .tl-body h2 { font-weight: 500; font-size: 34px; margin-bottom: 28px; }
+
+  /* Tools */
+  .tool { display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start; margin: 44px 0 80px; }
+  .wheel { position: relative; width: 320px; height: 320px; flex: 0 0 auto; }
+  .hue { position: absolute; width: 52px; height: 52px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; }
+  .hue[aria-pressed="true"] { border: 3px solid #fff; box-shadow: 0 0 0 3px var(--ink); }
+  .wheel-center { position: absolute; left: 100px; top: 100px; width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
+  .light-row { display: flex; align-items: center; gap: 14px; width: 320px; margin-top: 28px; font-size: 15px; color: var(--ink-2); }
+  .light-row input { flex: 1; accent-color: var(--ink); }
+  .tool-main { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .palette { display: flex; height: 180px; }
+  .palette div { flex: 1; display: flex; align-items: flex-end; padding: 12px; font-size: 14px; font-weight: 600; }
+  .preview { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; padding: 28px; background: var(--wash); }
+  .preview-name { font-family: var(--serif); font-size: 20px; }
+  .copy-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 15px; color: var(--muted); }
+  .albers { position: relative; display: flex; aspect-ratio: 2 / 1; }
+  .albers > div { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .albers .inner { width: 34%; aspect-ratio: 1; }
+  .albers .bridge { position: absolute; left: 25%; right: 25%; top: 44%; height: 12%; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sw { width: 44px; height: 44px; padding: 0; border: 1px solid var(--line-2); cursor: pointer; }
+  .sw[aria-pressed="true"] { border: 3px solid #fff; box-shadow: 0 0 0 2px var(--ink); }
+  .ctrl-group { display: flex; flex-direction: column; gap: 10px; }
+
+  .site-foot { border-top: 1px solid var(--line); padding: 28px 40px; font-size: 15px; color: var(--muted); text-align: center; }
+
+  @media (max-width: 640px) {
+    .wrap { padding-left: 20px; padding-right: 20px; }
+    .topic-head-text { padding: 32px 20px; }
+    .hero { height: 360px; }
+    .wheel { transform: scale(.9); transform-origin: left top; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tile-img img { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main" tabindex="-1"></main>
+<footer class="site-foot">Forsyth Campus Library</footer>
+
+<script>
+(() => {
+  /* ================================================================
+     SETTINGS — everything Ben edits is in this block.
+     ================================================================ */
+
+  /* EDIT: paste the Resources tab's "Publish to web" CSV link here.
+     Until it's set (or if it can't be reached), the site uses the
+     built-in copy of the sheet at the bottom of this file. */
+  const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS_n5N9QiPj9Ko-6GYR8J8iOStBWN3s_UKAJNST1Sa-I97KAx5WMYJsbgvu-imcXTa4z64slXvsEzT6/pub?gid=605577153&single=true&output=csv';
+
+  /* EDIT: words on the site. Anything left as '' shows as a grey [slot] so you can see where it goes. */
+  const TEXT = {
+    siteTitle: '',
+    homeIntro: '',
+    timelineTitle: '',
+    timelineIntro: '',
+    toolsTitle: '',        // heading on the color-tools panel and band
+    harmonyTitle: '',
+    harmonyIntro: '',
+    albersTitle: '',
+    albersIntro: '',
+  };
+
+  /* EDIT: the picture at the top of the home page (any image link). */
+  const HERO_IMAGE = 'https://assets-cdn.vam.ac.uk/2025/09/03/15/01/50/747773c1-1f11-4294-b753-88ef84373731/640.jpg';
+
+  /* EDIT: topics, in the order the tiles appear. name must match the sheet's Topic column exactly.
+     image: optional tile picture; if '', the first resource in that topic with an Image is used.
+     intro: optional text under the topic's title.
+     Topics in the sheet that aren't listed here are added at the end automatically. */
+  const TOPICS = [
+    { name: 'Fashion history', image: '', intro: '' },
+    { name: 'Textiles & dye traditions', image: 'https://framemark.vam.ac.uk/collections/2006AM8153/full/!600,/0/default.jpg', intro: '' },
+    { name: 'Color', image: 'https://media.npr.org/assets/img/2020/10/24/samplesforbespigmentcoll_photocaitlincunningham_rs64581_pr_wide-10d1ad6de0e66840fb8c65c4bb071ff688687c53.jpg?s=1400&c=85&f=jpeg', intro: '' },
+    { name: 'Designers: past', image: '', intro: '' },
+    { name: 'Designers: today', image: '', intro: '' },
+    { name: 'Artists, portraits & pattern', image: '', intro: '' },
+    { name: 'Image collections', image: '', intro: '' },
+  ];
+
+  /* EDIT: timeline eras, oldest first. Must match the sheet's Era column. "All eras" rows stay off the timeline.
+     note: optional line shown beside the era's heading. */
+  const ERAS = [
+    { name: 'Before 1800', note: '' },
+    { name: '1800s', note: '' },
+    { name: '1900–1950', note: '' },
+    { name: '1950–1980', note: '' },
+    { name: '1980–2000', note: '' },
+    { name: '2000–today', note: '' },
+  ];
+
+  /* Card colors for resources with no Image, by topic: [background, text]. */
+  const SWATCHES = {
+    'Fashion history': ['#2f4a6d', '#ffffff'],
+    'Textiles & dye traditions': ['#1d3557', '#ffffff'],
+    'Color': ['#b8452a', '#ffffff'],
+    'Designers: past': ['#e9e3da', '#1f1f1f'],
+    'Designers: today': ['#3d3a36', '#ffffff'],
+    'Artists, portraits & pattern': ['#3d5a3f', '#ffffff'],
+    'Image collections': ['#d8cfc2', '#1f1f1f'],
+  };
+  const SWATCH_DEFAULT = ['#e9e3da', '#1f1f1f'];
+
+  /* ================================================================ */
+
+  const $main = document.getElementById('main');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const slug = s => s.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const slot = (val, label) => val ? esc(val) : `<span class="placeholder">[${esc(label)}]</span>`;
+  const safeUrl = u => /^https?:\/\//i.test(u) ? u : '';
+
+  /* ---------------- Loading the sheet (same system as the Cardio PBAT site) ---------------- */
+  const HEADERS = { title: 'title', url: 'url', link: 'url', source: 'source', topic: 'topic', subtopic: 'subtopic',
+    format: 'format', level: 'level', era: 'era', image: 'image', whyitshere: 'why', why: 'why', note: 'why',
+    access: 'access', featured: 'featured' };
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
+        else field += c;
+      } else if (c === '"') quoted = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else if (c !== '\r') field += c;
+    }
+    if (field || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+  function csvToObjects(text) {
+    const [head, ...body] = parseCSV(text);
+    if (!head) return [];
+    const keys = head.map(h => HEADERS[h.toLowerCase().replace(/[^a-z]/g, '')] || null);
+    return body.filter(r => r.some(v => v.trim())).map(r => {
+      const o = {};
+      keys.forEach((k, i) => { if (k) o[k] = r[i] || ''; });
+      return o;
+    });
+  }
+  function normalize(o) {
+    const g = k => String(o[k] || '').trim();
+    const r = { title: g('title'), url: g('url'), source: g('source'), topic: g('topic'), subtopic: g('subtopic'),
+      format: g('format'), level: g('level'), era: g('era'), image: safeUrl(g('image')), why: g('why'),
+      featured: /^(y|yes|true|x)$/i.test(g('featured')) };
+    if (!r.title || !r.topic || !/^https?:\/\//i.test(r.url)) return null;
+    return r;
+  }
+
+  const CACHE_KEY = 'fashion-resources-v1';
+  let RESOURCES = [];
+
+  function setResources(rows) {
+    RESOURCES = rows.map(normalize).filter(Boolean);
+    route();
+  }
+  function loadResources() {
+    let cached = null;
+    if (SHEET_CSV_URL) {
+      try {
+        const c = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (c && c.url === SHEET_CSV_URL && Array.isArray(c.rows)) cached = c.rows;
+      } catch { /* storage unavailable */ }
+    }
+    setResources(cached || BUNDLED);
+    if (!SHEET_CSV_URL) return;
+    fetch(SHEET_CSV_URL, { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(text => {
+        const rows = csvToObjects(text);
+        if (!rows.map(normalize).filter(Boolean).length) throw new Error('no usable rows');
+        setResources(rows);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ url: SHEET_CSV_URL, rows })); } catch { /* ignore */ }
+      })
+      .catch(err => console.warn('Resource sheet could not load; using the saved copy.', err));
+  }
+
+  /* ---------------- Collections ---------------- */
+  function allTopics() {
+    const listed = TOPICS.map(t => ({ ...t }));
+    const extra = [...new Set(RESOURCES.map(r => r.topic))].filter(n => !listed.some(t => t.name === n)).sort()
+      .map(name => ({ name, image: '', intro: '' }));
+    return [...listed, ...extra].map(t => {
+      const items = RESOURCES.filter(r => r.topic === t.name);
+      return { ...t, slug: slug(t.name), items, image: safeUrl(t.image) || (items.find(r => r.image) || {}).image || '' };
+    }).filter(t => t.items.length);
+  }
+  const byRank = (a, b) => (b.featured - a.featured) || (!!b.image - !!a.image) || a.title.localeCompare(b.title);
+
+  /* ---------------- Pieces ---------------- */
+  // Image with a colored fallback block if the picture is missing or won't load.
+  function cardVisual(r) {
+    const [bg, fg] = SWATCHES[r.topic] || SWATCH_DEFAULT;
+    const swatch = `<div class="card-swatch" style="background:${bg};color:${fg}">${esc(r.source || r.title)}</div>`;
+    if (!r.image) return swatch;
+    return `<div class="card-img"><img src="${esc(r.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fallback="${esc(swatch)}"></div>`;
+  }
+  function card(r, opts = {}) {
+    const meta = [opts.showTopic ? r.topic : r.format, opts.showTopic ? '' : r.era].filter(Boolean);
+    return `<a class="card" href="${esc(r.url)}" target="_blank" rel="noopener">
+      ${cardVisual(r)}
+      <div class="card-meta">${meta.map(esc).join('<span aria-hidden="true">·</span>')}</div>
+      <span class="card-title">${esc(r.title)}<span class="sr-only" style="position:absolute;left:-9999px"> (opens in a new tab)</span></span>
+      ${r.source ? `<span class="card-source">${esc(r.source)}</span>` : ''}
+      ${r.why ? `<span class="card-why">${esc(r.why)}</span>` : ''}
+    </a>`;
+  }
+  function crumbs(parts) {
+    return `<nav class="crumbs" aria-label="Breadcrumb"><a href="#/">${slot(TEXT.siteTitle, 'Site title')}</a>${
+      parts.map(p => `<span aria-hidden="true">/</span>${p.href ? `<a href="${p.href}">${esc(p.label)}</a>` : `<span>${esc(p.label)}</span>`}`).join('')}</nav>`;
+  }
+  function wireImages() {
+    $main.querySelectorAll('img[data-fallback]').forEach(img => {
+      const swap = () => { img.parentElement.outerHTML = img.dataset.fallback; };
+      if (img.complete && img.naturalWidth === 0) swap(); else img.addEventListener('error', swap, { once: true });
+    });
+  }
+  function toolsBand() {
+    return `<section class="tools-band">
+      <span class="panel-title">${slot(TEXT.toolsTitle, 'Tools heading')}</span>
+      <div class="btns"><a class="btn" href="#tool/harmony">Color harmony picker</a><a class="btn btn-line" href="#tool/albers">Interaction of Color</a></div>
+    </section>`;
+  }
+
+  /* ---------------- Views ---------------- */
+  function renderHome() {
+    const topics = allTopics();
+    $main.innerHTML = `
+      <section class="hero">
+        ${HERO_IMAGE ? `<img src="${esc(HERO_IMAGE)}" alt="" referrerpolicy="no-referrer">` : ''}
+        <div class="hero-inner"><h1>${slot(TEXT.siteTitle, 'Site title')}</h1><div class="rule"></div></div>
+      </section>
+      <div class="wrap">
+        <p class="home-intro">${slot(TEXT.homeIntro, 'Intro text')}</p>
+        <div class="tiles">
+          ${topics.map(t => `<a class="tile" href="#topic/${t.slug}">
+            <div class="tile-img">${t.image ? `<img src="${esc(t.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
+            <div class="tile-foot"><span class="tile-name">${esc(t.name)}</span><span class="tile-count">${t.items.length} links</span></div>
+          </a>`).join('')}
+        </div>
+        <div class="panels">
+          <a class="panel" href="#timeline">
+            <span class="kicker">Timeline</span>
+            <div class="bars" aria-hidden="true"><span style="height:30%;background:#c9bfb3"></span><span style="height:45%;background:#b8a99a"></span><span style="height:60%;background:#a08d7b"></span><span style="height:75%;background:#84705e"></span><span style="height:88%;background:#66533f"></span><span style="height:100%;background:#e8564f"></span></div>
+            <span class="panel-title">${slot(TEXT.timelineTitle, 'Timeline heading')}</span>
+          </a>
+          <a class="panel" href="#tool/harmony">
+            <span class="kicker">Color tools</span>
+            <div class="strip" aria-hidden="true"><span style="background:#1d3f8f"></span><span style="background:#3c6fd1"></span><span style="background:#f2efe9"></span><span style="background:#e3a33a"></span><span style="background:#c4561f"></span></div>
+            <span class="panel-title">${slot(TEXT.toolsTitle, 'Tools heading')}</span>
+          </a>
+        </div>
+      </div>`;
+    // Tiles with a broken picture just show the plain background.
+    $main.querySelectorAll('.tile-img img').forEach(img => img.addEventListener('error', () => img.remove(), { once: true }));
+  }
+
+  function renderTopic(s) {
+    const t = allTopics().find(x => x.slug === s);
+    if (!t) { location.hash = '#/'; return; }
+    const groups = [];
+    // Subtopics appear in the order they first show up in the sheet; cards inside each are ranked.
+    t.items.forEach(r => {
+      const key = r.subtopic || 'More';
+      let g = groups.find(x => x.name === key);
+      if (!g) groups.push(g = { name: key, id: 'sec-' + slug(key), items: [] });
+      g.items.push(r);
+    });
+    groups.forEach(g => g.items.sort(byRank));
+    const many = groups.length > 1;
+    $main.innerHTML = `
+      <section class="topic-head">
+        <div class="topic-head-text">
+          ${crumbs([{ label: t.name }])}
+          <h1 class="page-title">${esc(t.name)}</h1>
+          <div class="rule"></div>
+          ${t.intro ? `<p class="lede">${esc(t.intro)}</p>` : ''}
+        </div>
+        <div class="topic-head-img">${t.image ? `<img src="${esc(t.image)}" alt="" referrerpolicy="no-referrer">` : ''}</div>
+      </section>
+      ${many ? `<div class="subnav"><nav class="wrap" aria-label="Sections on this page">${groups.map(g => `<a class="pill" href="#topic/${t.slug}/${g.id}">${esc(g.name)}</a>`).join('')}</nav></div>` : ''}
+      <div class="wrap">
+        ${groups.map(g => `<section class="sec" id="${g.id}">
+          ${many ? `<h2>${esc(g.name)}</h2>` : ''}
+          <div class="cards">${g.items.map(r => card(r)).join('')}</div>
+        </section>`).join('')}
+        ${t.name === 'Color' ? toolsBand() : '<div style="height:80px"></div>'}
+      </div>`;
+    $main.querySelector('.topic-head-img img')?.addEventListener('error', e => e.target.remove(), { once: true });
+    wireImages();
+  }
+
+  let currentEra = null;
+  function renderTimeline() {
+    const known = ERAS.map(e => e.name);
+    const extra = [...new Set(RESOURCES.map(r => r.era))].filter(e => e && !known.includes(e) && !/^all/i.test(e));
+    const eras = [...ERAS, ...extra.map(name => ({ name, note: '' }))]
+      .map(e => ({ ...e, items: RESOURCES.filter(r => r.era === e.name).sort(byRank) }))
+      .filter(e => e.items.length);
+    if (!eras.length) { $main.innerHTML = `<div class="wrap"><p class="empty">No resources have an Era yet.</p></div>`; return; }
+    if (!eras.some(e => e.name === currentEra)) currentEra = eras[0].name;
+    const cur = eras.find(e => e.name === currentEra);
+    $main.innerHTML = `
+      <div class="wrap">
+        <div class="page-head">
+          ${crumbs([{ label: 'Timeline' }])}
+          <h1 class="page-title">${slot(TEXT.timelineTitle, 'Timeline heading')}</h1>
+          <div class="rule"></div>
+          ${TEXT.timelineIntro ? `<p class="lede">${esc(TEXT.timelineIntro)}</p>` : ''}
+        </div>
+        <div class="tl-scroll">
+          <div class="tl-line" aria-hidden="true"></div>
+          <div class="tl-stops" role="group" aria-label="Choose an era" style="min-width:${eras.length * 130}px">
+            ${eras.map(e => `<button class="tl-stop" type="button" data-era="${esc(e.name)}" aria-pressed="${e.name === currentEra}">
+              <span class="tl-dot"></span><span class="tl-name">${esc(e.name)}</span><span class="tl-count">${e.items.length} links</span>
+            </button>`).join('')}
+          </div>
+        </div>
+        <section class="tl-body" aria-live="polite">
+          <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px">
+            <h2>${esc(cur.name)}</h2>${cur.note ? `<span class="card-source">${esc(cur.note)}</span>` : ''}
+          </div>
+          <div class="cards">${cur.items.map(r => card(r, { showTopic: true })).join('')}</div>
+        </section>
+      </div>`;
+    $main.querySelectorAll('.tl-stop').forEach(b => b.addEventListener('click', () => {
+      currentEra = b.dataset.era; renderTimeline();
+      $main.querySelector(`.tl-stop[data-era="${CSS.escape(currentEra)}"]`)?.focus();
+    }));
+    wireImages();
+  }
+
+  /* ---------------- Tool: color harmony picker ---------------- */
+  function hsl(h, s, l) {
+    s /= 100; l /= 100;
+    const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    const to = x => Math.round(x * 255).toString(16).padStart(2, '0');
+    return ('#' + to(f(0)) + to(f(8)) + to(f(4))).toUpperCase();
+  }
+  const MODES = [
+    { id: 'comp', name: 'Complementary', offs: [[0, 0], [0, 18], [180, 0], [180, -18], [0, 34]] },
+    { id: 'ana', name: 'Analogous', offs: [[-30, 0], [-15, 0], [0, 0], [15, 0], [30, 0]] },
+    { id: 'tri', name: 'Triadic', offs: [[0, 0], [120, 0], [240, 0], [0, 26], [120, -16]] },
+    { id: 'split', name: 'Split-complementary', offs: [[0, 0], [150, 0], [210, 0], [0, 26], [180, 34]] },
+    { id: 'mono', name: 'Monochrome', offs: [[0, -30], [0, -15], [0, 0], [0, 15], [0, 30]] },
+  ];
+  const HUE_NAMES = ['Red', 'Orange', 'Amber', 'Yellow', 'Lime', 'Green', 'Teal', 'Cyan', 'Blue', 'Indigo', 'Violet', 'Magenta'];
+  const harmony = { hue: 240, mode: 'comp', light: 45 };
+  const textOn = l => (l > 58 ? '#1f1f1f' : '#ffffff');
+
+  function renderHarmony() {
+    $main.innerHTML = `
+      <div class="wrap">
+        <div class="page-head">
+          ${crumbs([{ label: 'Color', href: '#topic/color' }, { label: 'Harmony picker' }])}
+          <h1 class="page-title">${slot(TEXT.harmonyTitle, 'Tool heading')}</h1>
+          <div class="rule"></div>
+          ${TEXT.harmonyIntro ? `<p class="lede">${esc(TEXT.harmonyIntro)}</p>` : ''}
+        </div>
+        <div class="tool">
+          <div>
+            <div class="wheel" role="group" aria-label="Pick a base color">
+              ${HUE_NAMES.map((name, i) => {
+                const h = i * 30, ang = (h - 90) * Math.PI / 180;
+                return `<button class="hue" type="button" data-hue="${h}" aria-label="${name}" style="left:${Math.round(134 + 134 * Math.cos(ang))}px;top:${Math.round(134 + 134 * Math.sin(ang))}px;background:${hsl(h, 70, 50)}"></button>`;
+              }).join('')}
+              <div class="wheel-center" id="h-center"></div>
+            </div>
+            <div class="light-row"><label for="h-light">Lightness</label><input id="h-light" type="range" min="25" max="75" step="5" value="${harmony.light}"></div>
+          </div>
+          <div class="tool-main">
+            <div class="pills" role="group" aria-label="Harmony type">
+              ${MODES.map(m => `<button class="pill" type="button" data-mode="${m.id}">${m.name}</button>`).join('')}
+            </div>
+            <div class="palette" id="h-palette"></div>
+            <div class="copy-row"><button class="btn btn-line" type="button" id="h-copy">Copy color codes</button><span id="h-copied" aria-live="polite"></span></div>
+            <div class="preview">
+              <svg width="150" height="230" viewBox="0 0 150 230" role="img" aria-label="Dress drawn in the chosen palette">
+                <path id="d0" d="M52 8 Q75 22 98 8 L108 20 L100 62 L96 90 L140 220 L10 220 L54 90 L50 62 L42 20 Z"></path>
+                <path id="d2" d="M54 90 L96 90 L98 102 L52 102 Z"></path>
+                <path id="d3" d="M10 220 L140 220 L136 208 L14 208 Z"></path>
+                <path id="d1" d="M52 8 Q75 22 98 8 L94 4 Q75 16 56 4 Z"></path>
+              </svg>
+              <span class="preview-name" id="h-mode-name"></span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    const paint = () => {
+      const m = MODES.find(x => x.id === harmony.mode);
+      const pal = m.offs.map(([dh, dl]) => { const l = Math.max(12, Math.min(90, harmony.light + dl)); return { hex: hsl((harmony.hue + dh + 360) % 360, 68, l), l }; });
+      const c = document.getElementById('h-center');
+      c.style.background = hsl(harmony.hue, 68, harmony.light); c.style.color = textOn(harmony.light); c.textContent = hsl(harmony.hue, 68, harmony.light);
+      document.getElementById('h-palette').innerHTML = pal.map(p => `<div style="background:${p.hex};color:${textOn(p.l)}">${p.hex}</div>`).join('');
+      ['d0', 'd1', 'd2', 'd3'].forEach((id, i) => document.getElementById(id).setAttribute('fill', pal[i].hex));
+      document.getElementById('h-mode-name').textContent = m.name;
+      $main.querySelectorAll('.hue').forEach(b => b.setAttribute('aria-pressed', +b.dataset.hue === harmony.hue));
+      $main.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === harmony.mode));
+      paint.codes = pal.map(p => p.hex).join(', ');
+    };
+    $main.querySelectorAll('.hue').forEach(b => b.addEventListener('click', () => { harmony.hue = +b.dataset.hue; paint(); }));
+    $main.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { harmony.mode = b.dataset.mode; paint(); }));
+    document.getElementById('h-light').addEventListener('input', e => { harmony.light = +e.target.value; paint(); });
+    document.getElementById('h-copy').addEventListener('click', () => {
+      const out = document.getElementById('h-copied');
+      navigator.clipboard?.writeText(paint.codes).then(() => { out.textContent = 'Copied: ' + paint.codes; }, () => { out.textContent = paint.codes; });
+    });
+    paint();
+  }
+
+  /* ---------------- Tool: Interaction of Color ---------------- */
+  const GROUNDS = ['#1B1B3A', '#3B2F6B', '#2E6B4F', '#7A1F2B', '#C7462B', '#E8B53A', '#F3E9D2', '#FFFFFF'];
+  const CENTERS = ['#8C7A6B', '#9A8FB0', '#A3A08A', '#B07A6E', '#7F8C8D', '#C9A27E', '#6E7F9A', '#9C9C9C'];
+  const PRESETS = [
+    { name: 'One color, two looks', left: '#1B1B3A', right: '#E8B53A', center: '#8C7A6B' },
+    { name: 'Warm vs. cool', left: '#C7462B', right: '#2E6B4F', center: '#9C9C9C' },
+    { name: 'Light vs. dark', left: '#FFFFFF', right: '#1B1B3A', center: '#7F8C8D' },
+  ];
+  const albers = { left: '#1B1B3A', right: '#E8B53A', center: '#8C7A6B', reveal: false };
+
+  function renderAlbers() {
+    const group = (label, key, list) => `<div class="ctrl-group"><span class="kicker">${label}</span>
+      <div class="swatches" role="group" aria-label="${label}">${list.map(hex => `<button class="sw" type="button" data-key="${key}" data-hex="${hex}" aria-label="${hex}" style="background:${hex}"></button>`).join('')}</div></div>`;
+    $main.innerHTML = `
+      <div class="wrap">
+        <div class="page-head">
+          ${crumbs([{ label: 'Color', href: '#topic/color' }, { label: 'Interaction of Color' }])}
+          <h1 class="page-title">${slot(TEXT.albersTitle, 'Tool heading')}</h1>
+          <div class="rule"></div>
+          ${TEXT.albersIntro ? `<p class="lede">${esc(TEXT.albersIntro)}</p>` : ''}
+        </div>
+        <div class="tool">
+          <div class="tool-main" style="flex:1 1 560px;gap:18px">
+            <div class="albers" id="a-board">
+              <div id="a-left"><div class="inner"></div></div>
+              <div id="a-right"><div class="inner"></div></div>
+              <div class="bridge" id="a-bridge" aria-hidden="true" hidden></div>
+            </div>
+            <div class="copy-row" style="justify-content:space-between">
+              <span style="color:var(--ink-2)">Both small squares: <strong id="a-hex"></strong></span>
+              <button class="btn" type="button" id="a-reveal" aria-pressed="false"></button>
+            </div>
+          </div>
+          <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:28px">
+            <div class="ctrl-group"><span class="kicker">Experiments</span>
+              <div class="pills" role="group" aria-label="Experiments">${PRESETS.map((p, i) => `<button class="pill" type="button" data-preset="${i}">${p.name}</button>`).join('')}</div>
+            </div>
+            ${group('Left background', 'left', GROUNDS)}
+            ${group('Right background', 'right', GROUNDS)}
+            ${group('Small squares', 'center', CENTERS)}
+          </div>
+        </div>
+      </div>`;
+    const paint = () => {
+      document.getElementById('a-left').style.background = albers.left;
+      document.getElementById('a-right').style.background = albers.right;
+      $main.querySelectorAll('.albers .inner, #a-bridge').forEach(el => { el.style.background = albers.center; });
+      document.getElementById('a-bridge').hidden = !albers.reveal;
+      document.getElementById('a-hex').textContent = albers.center;
+      const rb = document.getElementById('a-reveal');
+      rb.textContent = albers.reveal ? 'Hide the bridge' : 'Show they match';
+      rb.setAttribute('aria-pressed', albers.reveal);
+      $main.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', albers[b.dataset.key] === b.dataset.hex));
+    };
+    $main.querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => { albers[b.dataset.key] = b.dataset.hex; paint(); }));
+    $main.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { Object.assign(albers, PRESETS[+b.dataset.preset], { reveal: false }); paint(); }));
+    document.getElementById('a-reveal').addEventListener('click', () => { albers.reveal = !albers.reveal; paint(); });
+    paint();
+  }
+
+  /* ---------------- Routing ---------------- */
+  let lastView = '';
+  function route() {
+    const h = location.hash.replace(/^#\/?/, '');
+    const [view, a, b] = h.split('/');
+    let key;
+    if (view === 'topic' && a) { key = 'topic/' + a; if (key !== lastView) renderTopic(a); }
+    else if (view === 'timeline') { key = 'timeline'; if (key !== lastView) renderTimeline(); }
+    else if (view === 'tool' && a === 'harmony') { key = 'harmony'; if (key !== lastView) renderHarmony(); }
+    else if (view === 'tool' && a === 'albers') { key = 'albers'; if (key !== lastView) renderAlbers(); }
+    else { key = 'home'; if (key !== lastView) renderHome(); }
+    if (view === 'topic' && b) document.getElementById(b)?.scrollIntoView();
+    else if (key !== lastView) { window.scrollTo(0, 0); if (lastView) $main.focus({ preventScroll: true }); }
+    lastView = key;
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------------- Built-in copy of the resource sheet ----------------
+     Used until SHEET_CSV_URL is set, and as a backup if the sheet can't load. */
+  const BUNDLED = [{"title": "Fashion History Timeline", "url": "https://fashionhistory.fitnyc.edu/", "source": "Fashion Institute of Technology (FIT)", "topic": "Fashion history", "subtopic": "Eras & styles", "format": "Timeline", "level": "Intro", "era": "All eras"}, {"title": "We Wear Culture", "url": "https://artsandculture.google.com/project/fashion", "source": "Google Arts & Culture", "topic": "Fashion history", "subtopic": "Eras & styles", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://lh3.googleusercontent.com/ci/AL18g_RDP-L7qy5iTm3jYbjlAyB9rxm6W6tcO2RffyabUeB9REXF-UiycRylSDgrQVthCI4QDxyshA"}, {"title": "Fashion: Explore the Collections", "url": "https://www.vam.ac.uk/collections/fashion", "source": "Victoria and Albert Museum (V&A)", "topic": "Fashion history", "subtopic": "Museum collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://assets-cdn.vam.ac.uk/2025/09/03/15/01/50/747773c1-1f11-4294-b753-88ef84373731/640.jpg"}, {"title": "The Costume Institute", "url": "https://www.metmuseum.org/departments/the-costume-institute", "source": "The Metropolitan Museum of Art", "topic": "Fashion history", "subtopic": "Museum collections", "format": "Website", "level": "Intro", "era": "All eras", "image": "https://cdn.sanity.io/images/cctd4ker/production/2b08e1eb0aebef011d6714992a3f9f855e6a4b40-3200x1800.jpg?w=600&q=75&auto=format"}, {"title": "The Museum at FIT", "url": "https://www.fitnyc.edu/museum/", "source": "The Museum at FIT", "topic": "Fashion history", "subtopic": "Museum collections", "format": "Website", "level": "Intro", "era": "All eras"}, {"title": "Kent State University Museum", "url": "https://www.kent.edu/museum", "source": "Kent State University Museum", "topic": "Fashion history", "subtopic": "Museum collections", "format": "Website", "level": "Intro", "era": "All eras"}, {"title": "Items: Is Fashion Modern?", "url": "https://www.moma.org/calendar/exhibitions/1638", "source": "Museum of Modern Art (MoMA)", "topic": "Fashion history", "subtopic": "Exhibitions", "format": "Exhibition", "level": "Intro", "era": "1900–1950", "image": "https://www.moma.org/d/assets/W1siZiIsIjIwMTYvMDQvMDUvMWFrOHp1bjFkYl91bm5hbWVkMzQuanBnIl0sWyJwIiwiY29udmVydCIsIi1xdWFsaXR5IDkwIC1yZXNpemUgMjAwMHgyMDAwXHUwMDNlIl1d/unnamed34.jpg?sha=70aaeb5a88e6c385"}, {"title": "Kente cloth: Inspired by a spider’s web", "url": "https://smarthistory.org/?p=20488", "source": "Smarthistory", "topic": "Textiles & dye traditions", "subtopic": "West Africa", "format": "Article", "level": "Intro", "era": "Before 1800"}, {"title": "Adinkra cloth", "url": "https://smarthistory.org/adinkra-cloth", "source": "Smarthistory", "topic": "Textiles & dye traditions", "subtopic": "West Africa", "format": "Article", "level": "Intro", "era": "Before 1800"}, {"title": "Adire African Textiles", "url": "https://www.adireafricantextiles.com/", "source": "Adire African Textiles", "topic": "Textiles & dye traditions", "subtopic": "West Africa", "format": "Website", "level": "Intro", "era": "All eras"}, {"title": "The Sari Series", "url": "https://thesariseries.com/", "source": "Border&Fall", "topic": "Textiles & dye traditions", "subtopic": "South Asia", "format": "Video", "level": "Intro", "era": "2000–today", "image": "https://thesariseries.com/wp-content/uploads/2017/08/The-Sari-Series.jpg"}, {"title": "Indian textiles", "url": "https://www.vam.ac.uk/articles/indian-textiles", "source": "Victoria and Albert Museum (V&A)", "topic": "Textiles & dye traditions", "subtopic": "South Asia", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://assets-cdn.vam.ac.uk/2021/12/10/11/47/57/ef006e2e-e021-4e3c-8e45-5fe87ddddeb3/640.jpg"}, {"title": "Indian Textiles: Nature & Making", "url": "https://artsandculture.google.com/story/YAUROUQuPAXOJw", "source": "Google Arts & Culture", "topic": "Textiles & dye traditions", "subtopic": "South Asia", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://lh3.googleusercontent.com/ci/AL18g_TRxAXthREvxuksIarDzJq1kgbVchHogduxzkzWCg_5IlkEyYgH-BqKM_xWNsg5Cfw8AkEd7g"}, {"title": "Japanese stencil dyeing", "url": "https://www.vam.ac.uk/blog/news/japanese-stencil-dyeing", "source": "Victoria and Albert Museum (V&A)", "topic": "Textiles & dye traditions", "subtopic": "Japan", "format": "Article", "level": "Intro", "era": "2000–today", "image": "https://www.vam.ac.uk/blog/wp-content/uploads/2015/04/01-Ingredients-for-the-ric-paste_resized_a1a398b6d3ca2d5f2ba57a6e8d403ec0.jpg"}, {"title": "Myriad Green Leaves (shibori kimono), Furusawa Machiko", "url": "https://collections.vam.ac.uk/item/O93513/myriad-green-leaves-kimono-furusawa-machiko/", "source": "Victoria and Albert Museum (V&A)", "topic": "Textiles & dye traditions", "subtopic": "Japan", "format": "Museum object", "level": "Intro", "era": "1980–2000", "image": "https://framemark.vam.ac.uk/collections/2006AM8153/full/!600,/0/default.jpg"}, {"title": "Native Fashion Now", "url": "https://www.pem.org/exhibitions/native-fashion-now", "source": "Peabody Essex Museum", "topic": "Textiles & dye traditions", "subtopic": "Indigenous North America", "format": "Exhibition", "level": "Intro", "era": "2000–today", "image": "https://s3.us-east-1.amazonaws.com/pem-org/images/search/_1200x630_crop_center-center_82_none/exNativeFashionNow_seo_1000_01.jpg?mtime=1698269248"}, {"title": "William Henry Perkin (mauve, the first synthetic dye)", "url": "https://www.sciencehistory.org/education/scientific-biographies/william-henry-perkin/", "source": "Science History Institute", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Article", "level": "Intro", "era": "1800s", "image": "https://www.sciencehistory.org/wp-content/uploads/2023/08/william_henry_perkin_painting.jpeg"}, {"title": "The Blue That Enchanted the World", "url": "https://www.smithsonianmag.com/arts-culture/indigo-making-comeback-south-carolina-180980987/", "source": "Smithsonian Magazine", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Article", "level": "Advanced", "era": "All eras"}, {"title": "Pigment Collection Colors All Aspects of the Museums", "url": "https://www.harvardartmuseums.org/article/pigment-collection-colors-all-aspects-of-the-museums", "source": "Harvard Art Museums", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://s3.amazonaws.com/media.harvardartmuseums.org/production/uploaded_files/tour_builder/o_1do94uiaocj6rsq1tnb1ee6kun7.jpg"}, {"title": "Tiny Little Jars Contain Big, Bold Colors In The Forbes Pigment Collection", "url": "https://www.npr.org/2020/10/29/927463499/tiny-little-jars-contain-big-bold-colors-in-the-forbes-pigment-collection", "source": "NPR", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Article", "level": "Intro", "era": "All eras", "image": "https://media.npr.org/assets/img/2020/10/24/samplesforbespigmentcoll_photocaitlincunningham_rs64581_pr_wide-10d1ad6de0e66840fb8c65c4bb071ff688687c53.jpg?s=1400&c=85&f=jpeg"}, {"title": "Werner’s Nomenclature of Colours (1814)", "url": "https://publicdomainreview.org/collection/werner-s-nomenclature-of-colours-1814/", "source": "The Public Domain Review", "topic": "Color", "subtopic": "Naming colors", "format": "Book", "level": "Intro", "era": "1800s", "image": "https://pdr-assets.b-cdn.net/collections/werner-s-nomenclature-of-colours-1814/gri_c00033125012743312_0066-copy.jpg"}, {"title": "Werner’s Nomenclature of Colours (interactive edition)", "url": "https://www.c82.net/werner", "source": "Nicholas Rougeux", "topic": "Color", "subtopic": "Naming colors", "format": "Interactive", "level": "Intro", "era": "1800s"}, {"title": "Adobe Color Wheel", "url": "https://color.adobe.com/create/color-wheel", "source": "Adobe", "topic": "Color", "subtopic": "Color theory", "format": "Tool", "level": "Intro", "era": "2000–today", "image": "https://color.adobe.com/create/media_114b5b3122a4ff08e85939a55adfaff5d556ce5bb.jpg?width=1200&format=pjpg&optimize=medium"}, {"title": "Albers color contrast explanation", "url": "https://cs.brown.edu/courses/cs092/VA10/HTML/AlbersExplanation.html", "source": "Brown University", "topic": "Color", "subtopic": "Color theory", "format": "Article", "level": "Intro", "era": "1950–1980"}, {"title": "Josef & Anni Albers Foundation", "url": "https://www.albersfoundation.org/", "source": "Josef & Anni Albers Foundation", "topic": "Color", "subtopic": "Color theory", "format": "Website", "level": "Intro", "era": "1950–1980", "image": "https://www.albersfoundation.org/images/social.jpg"}, {"title": "Pantone Color of the Year", "url": "https://www.pantone.com/color-of-the-year", "source": "Pantone", "topic": "Color", "subtopic": "Color today", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Yves Klein Archives", "url": "https://www.yvesklein.com/en/", "source": "Yves Klein Archives", "topic": "Color", "subtopic": "History of colors & dyes", "format": "Website", "level": "Intro", "era": "1950–1980"}, {"title": "Ann Lowe (1898–1981)", "url": "https://nmaahc.si.edu/biography/ann-lowe-1898-1981", "source": "National Museum of African American History and Culture", "topic": "Designers: past", "subtopic": "Ann Lowe", "format": "Article", "level": "Intro", "era": "1950–1980"}, {"title": "1966–1967: Ann Lowe, American Beauty Dress", "url": "https://fashionhistory.fitnyc.edu/1966-lowe-american-beauty/", "source": "Fashion Institute of Technology (FIT)", "topic": "Designers: past", "subtopic": "Ann Lowe", "format": "Museum object", "level": "Intro", "era": "1950–1980"}, {"title": "Willi Smith: Street Couture", "url": "https://www.cooperhewitt.org/willismith/", "source": "Cooper Hewitt, Smithsonian Design Museum", "topic": "Designers: past", "subtopic": "Willi Smith", "format": "Exhibition", "level": "Intro", "era": "1980–2000", "image": "https://www.cooperhewitt.org/wp-content/uploads/2019/10/Willi-Smith_Peck_014-1.png"}, {"title": "Willi Smith Community Archive", "url": "https://willismitharchive.cargo.site/", "source": "Cooper Hewitt, Smithsonian Design Museum", "topic": "Designers: past", "subtopic": "Willi Smith", "format": "Image collection", "level": "Intro", "era": "1980–2000", "image": "https://freight.cargo.site/i/b4e9febaa7b80faf5b8c0e8f950baae89362e5ceb539bc14bb85016199d191d4/willisite.jpg"}, {"title": "Patrick Kelly: Runway of Love", "url": "https://www.philamuseum.org/exhibitions/patrick-kelly-runway-of-love", "source": "Philadelphia Museum of Art", "topic": "Designers: past", "subtopic": "Patrick Kelly", "format": "Exhibition", "level": "Intro", "era": "1980–2000"}, {"title": "Black Fashion Designers", "url": "https://www.fitnyc.edu/museum/exhibitions/black-fashion-designers.php", "source": "The Museum at FIT", "topic": "Designers: past", "subtopic": "Many designers", "format": "Exhibition", "level": "Intro", "era": "All eras"}, {"title": "Schiaparelli and Prada: Impossible Conversations", "url": "https://www.metmuseum.org/exhibitions/listings/2012/impossible-conversations", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Elsa Schiaparelli", "format": "Exhibition", "level": "Intro", "era": "1900–1950"}, {"title": "Gabrielle Chanel. Fashion Manifesto", "url": "https://www.vam.ac.uk/exhibitions/gabrielle-chanel-fashion-manifesto", "source": "Victoria and Albert Museum (V&A)", "topic": "Designers: past", "subtopic": "Gabrielle Chanel", "format": "Exhibition", "level": "Intro", "era": "1900–1950", "image": "https://assets-cdn.vam.ac.uk/2023/09/20/10/26/38/666a81d9-c9f6-4005-9433-f1d0ab4de86b/640.jpg"}, {"title": "Charles James: Beyond Fashion", "url": "https://www.metmuseum.org/exhibitions/listings/2014/charles-james-beyond-fashion", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Charles James", "format": "Exhibition", "level": "Intro", "era": "1900–1950"}, {"title": "Introducing Mary Quant", "url": "https://www.vam.ac.uk/articles/introducing-mary-quant", "source": "Victoria and Albert Museum (V&A)", "topic": "Designers: past", "subtopic": "Mary Quant", "format": "Article", "level": "Intro", "era": "1950–1980", "image": "https://assets-cdn.vam.ac.uk/2018/11/15/11/27/21/6092d2a9-8e3b-41d8-84b5-048194759701/640.jpg"}, {"title": "Musée Yves Saint Laurent Paris", "url": "https://museeyslparis.com/en/", "source": "Musée Yves Saint Laurent Paris", "topic": "Designers: past", "subtopic": "Yves Saint Laurent", "format": "Website", "level": "Intro", "era": "1950–1980", "image": "https://s3-eu-west-1.amazonaws.com/musee-ysl-paris/images/_1200x630_crop_center-center_82/D4A8302_A2_Def_170913_123352.jpg"}, {"title": "Yves Saint Laurent, Mondrian dress (1965)", "url": "https://www.metmuseum.org/art/collection/search/83442", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Yves Saint Laurent", "format": "Museum object", "level": "Intro", "era": "1950–1980"}, {"title": "Alexander McQueen: Savage Beauty", "url": "https://blog.metmuseum.org/alexandermcqueen/", "source": "The Metropolitan Museum of Art", "topic": "Designers: past", "subtopic": "Alexander McQueen", "format": "Exhibition", "level": "Intro", "era": "1980–2000"}, {"title": "Superfine: Tailoring Black Style", "url": "https://www.metmuseum.org/exhibitions/superfine-tailoring-black-style", "source": "The Metropolitan Museum of Art", "topic": "Designers: today", "subtopic": "Black style", "format": "Exhibition", "level": "Intro", "era": "All eras", "image": "https://cdn.sanity.io/images/cctd4ker/production/324f9f04effe4570528b3a3d7bc318b0386f5866-5120x2880.jpg?w=600&q=75&auto=format"}, {"title": "Virgil Abloh: “Figures of Speech”", "url": "https://www.brooklynmuseum.org/exhibitions/virgil_abloh", "source": "Brooklyn Museum", "topic": "Designers: today", "subtopic": "Virgil Abloh", "format": "Exhibition", "level": "Intro", "era": "2000–today"}, {"title": "Rei Kawakubo/Comme des Garçons: Art of the In-Between", "url": "https://www.metmuseum.org/exhibitions/listings/2017/rei-kawakubo", "source": "The Metropolitan Museum of Art", "topic": "Designers: today", "subtopic": "Rei Kawakubo", "format": "Exhibition", "level": "Intro", "era": "1980–2000"}, {"title": "Iris van Herpen", "url": "https://www.irisvanherpen.com/", "source": "Iris van Herpen", "topic": "Designers: today", "subtopic": "Iris van Herpen", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Thebe Magugu", "url": "https://thebemagugu.com/", "source": "Thebe Magugu", "topic": "Designers: today", "subtopic": "Thebe Magugu", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Wales Bonner", "url": "https://walesbonner.com/", "source": "Wales Bonner", "topic": "Designers: today", "subtopic": "Grace Wales Bonner", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Kehinde Wiley", "url": "https://kehindewiley.com/", "source": "Kehinde Wiley", "topic": "Artists, portraits & pattern", "subtopic": "Kehinde Wiley", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Kehinde Wiley: A New Republic", "url": "https://www.brooklynmuseum.org/exhibitions/kehinde_wiley_new_republic", "source": "Brooklyn Museum", "topic": "Artists, portraits & pattern", "subtopic": "Kehinde Wiley", "format": "Exhibition", "level": "Intro", "era": "2000–today"}, {"title": "Barack Obama, portrait by Kehinde Wiley", "url": "https://npg.si.edu/object/npg_NPG.2018.16", "source": "National Portrait Gallery", "topic": "Artists, portraits & pattern", "subtopic": "Kehinde Wiley", "format": "Museum object", "level": "Intro", "era": "2000–today"}, {"title": "Amy Sherald: American Sublime (SFMOMA)", "url": "https://www.sfmoma.org/exhibition/amy-sherald-american-sublime/", "source": "San Francisco Museum of Modern Art", "topic": "Artists, portraits & pattern", "subtopic": "Amy Sherald", "format": "Exhibition", "level": "Intro", "era": "2000–today", "image": "https://d1hhug17qm51in.cloudfront.net/www-media/2024/06/24104747/SFMOMA-Amy_Sherald-0609_thumbnail2-scaled.jpg"}, {"title": "Amy Sherald: American Sublime (Baltimore Museum of Art)", "url": "https://artbma.org/exhibition/amy-sherald-american-sublime/", "source": "Baltimore Museum of Art", "topic": "Artists, portraits & pattern", "subtopic": "Amy Sherald", "format": "Exhibition", "level": "Intro", "era": "2000–today", "image": "https://artbma.org/wp-content/uploads/2026/02/sherald-hero-scaled-1.jpg"}, {"title": "Michelle LaVaughn Robinson Obama, portrait by Amy Sherald", "url": "https://npg.si.edu/object/npg_NPG.2018.15", "source": "National Portrait Gallery", "topic": "Artists, portraits & pattern", "subtopic": "Amy Sherald", "format": "Museum object", "level": "Intro", "era": "2000–today"}, {"title": "Mickalene Thomas", "url": "https://www.mickalenethomas.com/", "source": "Mickalene Thomas", "topic": "Artists, portraits & pattern", "subtopic": "Mickalene Thomas", "format": "Website", "level": "Intro", "era": "2000–today"}, {"title": "Introducing William Morris", "url": "https://www.vam.ac.uk/articles/introducing-william-morris", "source": "Victoria and Albert Museum (V&A)", "topic": "Artists, portraits & pattern", "subtopic": "William Morris", "format": "Article", "level": "Intro", "era": "1800s", "image": "https://assets-cdn.vam.ac.uk/2017/11/01/15/46/39/15b4a45d-9cc2-4c6c-ac7e-d9e78b13fdb8/640.jpg"}, {"title": "NYPL Digital Collections", "url": "https://digitalcollections.nypl.org/", "source": "New York Public Library", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras"}, {"title": "The Met Open Access", "url": "https://www.metmuseum.org/hubs/open-access", "source": "The Metropolitan Museum of Art", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://cdn.sanity.io/images/cctd4ker/production/21dd6ce604e4a86cb7236dd752af11100866fe75-5120x2880.jpg?w=600&q=75&auto=format"}, {"title": "Smithsonian Open Access", "url": "https://www.si.edu/openaccess", "source": "Smithsonian Institution", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://www.si.edu/sites/default/files/page_banner/social-banner.jpeg"}, {"title": "V&A Explore the Collections", "url": "https://www.vam.ac.uk/collections", "source": "Victoria and Albert Museum (V&A)", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://assets-cdn.vam.ac.uk/2026/12/01/09/53/51/8ac0cf1e-77ee-4cdc-a79f-1bc3ec99e2f4/640.jpg"}, {"title": "Kyoto Costume Institute Digital Archives", "url": "https://www.kci.or.jp/en/archives/", "source": "Kyoto Costume Institute", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras", "image": "https://www.kci.or.jp/og.jpg"}, {"title": "Europeana Fashion", "url": "https://www.europeana.eu/en/themes/fashion", "source": "Europeana", "topic": "Image collections", "format": "Image collection", "level": "Intro", "era": "All eras"}];
+
+  loadResources();
+})();
+</script>
+</body>
+</html>
